@@ -1,0 +1,112 @@
+{
+  "id": "other-openai-ask",
+  "name": "Other: Ask \u2192 OpenAI \u2192 Slack",
+  "description": "POST /api/webhook/other-ask answers a question with OpenAI and posts to Slack. Body: question. Needs openaiApi. Inspired by Q&A utility other templates.",
+  "category": "other",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Other: Ask \u2192 OpenAI \u2192 Slack",
+    "nodes": [
+      {
+        "id": "i1000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-ask",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Q",
+          "parameters": {
+            "values": "{\"question\":\"{{ $json.body.question }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000006-0001-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Ask",
+          "parameters": {
+            "credentialId": "test-openai",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "Answer briefly and clearly. No preamble.",
+            "userMessage": "{{ $json.question }}"
+          }
+        }
+      },
+      {
+        "id": "i1000006-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Answer:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000006-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000006-c1",
+        "source": "i1000006-0001-4000-8000-000000000001",
+        "target": "i1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000006-c2",
+        "source": "i1000006-0001-4000-8000-000000000002",
+        "target": "i1000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "i1000006-c3",
+        "source": "i1000006-0001-4000-8000-000000000003",
+        "target": "i1000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "i1000006-c4",
+        "source": "i1000006-0001-4000-8000-000000000004",
+        "target": "i1000006-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

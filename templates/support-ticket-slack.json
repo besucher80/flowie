@@ -1,0 +1,69 @@
+{
+  "id": "support-ticket-slack",
+  "name": "Support: New Ticket \u2192 Slack",
+  "description": "POST /api/webhook/support-ticket notifies Slack. Body: subject, email. Inspired by support / ticket templates on n8n.io/workflows/categories/support/.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: New Ticket \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h1000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-ticket",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"message\":\"New ticket from {{ $json.body.email }}: {{ $json.body.subject }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000001-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000001-c1",
+        "source": "h1000001-0001-4000-8000-000000000001",
+        "target": "h1000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000001-c2",
+        "source": "h1000001-0001-4000-8000-000000000002",
+        "target": "h1000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

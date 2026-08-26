@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "company": "Acme", "notes": "enterprise budget ready" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-ai-qualify" }
+    }
+  }
+]

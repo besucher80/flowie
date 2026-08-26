@@ -1,0 +1,66 @@
+{
+  "id": "sales-error-workflow-slack",
+  "name": "Sales: Error Workflow \u2192 Slack",
+  "description": "Point Settings \u2192 Error workflow here. On Error Trigger posts to Slack. Inspired by ops/reliability patterns around sales automations.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Error Workflow \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d4000006-0001-4000-8000-000000000001",
+        "type": "errorTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "On Error",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d4000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"message\":\"Sales workflow failed: {{ $json.error }} / {{ $json.workflowName }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000006-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000006-c1",
+        "source": "d4000006-0001-4000-8000-000000000001",
+        "target": "d4000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000006-c2",
+        "source": "d4000006-0001-4000-8000-000000000002",
+        "target": "d4000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

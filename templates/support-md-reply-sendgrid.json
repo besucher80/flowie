@@ -1,0 +1,95 @@
+{
+  "id": "support-md-reply-sendgrid",
+  "name": "Support: Markdown Reply \u2192 HTML \u2192 SendGrid",
+  "description": "POST /api/webhook/support-md-reply converts markdown to HTML and emails it. Body: to, subject, markdown. Needs sendGridApi. Inspired by rich-text reply support templates.",
+  "category": "support",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Support: Markdown Reply \u2192 HTML \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "h4000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-md-reply",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h4000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"{{ $json.body.subject }}\",\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000003-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "h4000003-0001-4000-8000-000000000004",
+        "type": "sendGrid",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "support@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.html }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000003-c1",
+        "source": "h4000003-0001-4000-8000-000000000001",
+        "target": "h4000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000003-c2",
+        "source": "h4000003-0001-4000-8000-000000000002",
+        "target": "h4000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h4000003-c3",
+        "source": "h4000003-0001-4000-8000-000000000003",
+        "target": "h4000003-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "n8n-rebuild",
+  "private": true,
+  "scripts": {
+    "build:deps": "pnpm --filter @n8n-rebuild/shared --filter @n8n-rebuild/nodes --filter @n8n-rebuild/engine run build",
+    "predev": "pnpm build:deps",
+    "dev": "pnpm --parallel --filter @n8n-rebuild/api --filter @n8n-rebuild/editor dev",
+    "dev:api": "pnpm --filter @n8n-rebuild/api dev",
+    "dev:editor": "pnpm --filter @n8n-rebuild/editor dev",
+    "build": "pnpm -r build",
+    "db:push": "pnpm --filter @n8n-rebuild/api db:push",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:logs": "docker compose logs -f",
+    "test:workflow": "pnpm build:deps && pnpm --filter @n8n-rebuild/workflow-test run build && pnpm --filter @n8n-rebuild/workflow-test run cli --",
+    "test:workflows": "pnpm build:deps && pnpm --filter @n8n-rebuild/workflow-test run build && pnpm --filter @n8n-rebuild/workflow-test run cli",
+    "test:workflow:record": "pnpm build:deps && pnpm --filter @n8n-rebuild/workflow-test run build && pnpm --filter @n8n-rebuild/workflow-test run cli -- record"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "vitest": "^4.1.11"
+  },
+  "pnpm": {
+    "onlyBuiltDependencies": [
+      "esbuild",
+      "msgpackr-extract",
+      "protobufjs",
+      "vue-demi"
+    ]
+  }
+}

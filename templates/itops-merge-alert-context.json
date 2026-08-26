@@ -1,0 +1,129 @@
+{
+  "id": "itops-merge-alert-context",
+  "name": "IT Ops: Merge Alert + Context \u2192 Slack",
+  "description": "Manual: builds alert and context branches, merges (combine), posts Slack. Inspired by enrichment / context-merge IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Merge Alert + Context \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e4000003-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "e4000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 80
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"alert\":\"api latency\",\"severity\":\"warning\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000003-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 320
+        },
+        "data": {
+          "label": "Context",
+          "parameters": {
+            "values": "{\"host\":\"api-1\",\"region\":\"eu-central\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000003-0001-4000-8000-000000000004",
+        "type": "merge",
+        "position": {
+          "x": 500,
+          "y": 200
+        },
+        "data": {
+          "label": "Merge",
+          "parameters": {
+            "mode": "combine",
+            "chooseBranch": "0"
+          }
+        }
+      },
+      {
+        "id": "e4000003-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 200
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"{{ $json.severity }} {{ $json.alert }} on {{ $json.host }} ({{ $json.region }})\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000003-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 200
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e4000003-c1",
+        "source": "e4000003-0001-4000-8000-000000000001",
+        "target": "e4000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e4000003-c2",
+        "source": "e4000003-0001-4000-8000-000000000001",
+        "target": "e4000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e4000003-c3",
+        "source": "e4000003-0001-4000-8000-000000000002",
+        "target": "e4000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e4000003-c4",
+        "source": "e4000003-0001-4000-8000-000000000003",
+        "target": "e4000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e4000003-c5",
+        "source": "e4000003-0001-4000-8000-000000000004",
+        "target": "e4000003-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "e4000003-c6",
+        "source": "e4000003-0001-4000-8000-000000000005",
+        "target": "e4000003-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

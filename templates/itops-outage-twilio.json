@@ -1,0 +1,73 @@
+{
+  "id": "itops-outage-twilio",
+  "name": "IT Ops: Outage \u2192 Twilio SMS",
+  "description": "POST /api/webhook/itops-outage texts on-call. Body: to, service. Needs twilioApi. Inspired by incident alert / paging IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Outage \u2192 Twilio SMS",
+    "nodes": [
+      {
+        "id": "e1000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-outage",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "SMS",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"text\":\"OUTAGE: {{ $json.body.service }} \u2014 check runbook\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000004-0001-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio",
+          "parameters": {
+            "credentialId": "",
+            "from": "+10000000000",
+            "to": "{{ $json.to }}",
+            "body": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000004-c1",
+        "source": "e1000004-0001-4000-8000-000000000001",
+        "target": "e1000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000004-c2",
+        "source": "e1000004-0001-4000-8000-000000000002",
+        "target": "e1000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

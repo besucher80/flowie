@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "dealName": "Acme", "stage": "proposal" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-pipeline" }
+    }
+  }
+]

@@ -1,0 +1,106 @@
+{
+  "id": "sales-filter-hot-leads",
+  "name": "Sales: Filter Hot Leads from List",
+  "description": "Manual demo: set a leads[] list, split out, keep tier=hot, log each. Inspired by lead prioritization / list-processing sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Filter Hot Leads from List",
+    "nodes": [
+      {
+        "id": "d2000008-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d2000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead List",
+          "parameters": {
+            "values": "{\"leads\":[{\"email\":\"a@x.com\",\"tier\":\"hot\"},{\"email\":\"b@x.com\",\"tier\":\"cold\"},{\"email\":\"c@x.com\",\"tier\":\"hot\"}]}"
+          }
+        }
+      },
+      {
+        "id": "d2000008-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Split Leads",
+          "parameters": {
+            "field": "leads",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "d2000008-0001-4000-8000-000000000004",
+        "type": "filter",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Hot Only",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "hot"
+          }
+        }
+      },
+      {
+        "id": "d2000008-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Hot",
+          "parameters": {
+            "message": "Hot lead {{ $json.email }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000008-c1",
+        "source": "d2000008-0001-4000-8000-000000000001",
+        "target": "d2000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000008-c2",
+        "source": "d2000008-0001-4000-8000-000000000002",
+        "target": "d2000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000008-c3",
+        "source": "d2000008-0001-4000-8000-000000000003",
+        "target": "d2000008-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d2000008-c4",
+        "source": "d2000008-0001-4000-8000-000000000004",
+        "target": "d2000008-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,24 @@
+workflow: templates/support-ai-triage.json
+cases:
+  - id: triage
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/msg.json
+    credentials:
+      test-openai:
+        type: openaiApi
+        data: { accessToken: "sk-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.openai.com }
+        response:
+          status: 200
+          json:
+            choices:
+              - message: { content: "high — reset password and verify MFA." }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Triage:" }

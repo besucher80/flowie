@@ -1,0 +1,90 @@
+{
+  "id": "mkt-unsubscribe-ack",
+  "name": "Marketing: Unsubscribe \u2192 Slack + HTTP ACK",
+  "description": "POST /api/webhook/mkt-unsubscribe logs unsubscribe to Slack and returns {ok:true}. Body: email. Inspired by preference / unsubscribe marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Unsubscribe \u2192 Slack + HTTP ACK",
+    "nodes": [
+      {
+        "id": "f2000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-unsubscribe",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"message\":\"Unsubscribe: {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000007-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f2000007-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"email\":\"{{ $json.email }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000007-c1",
+        "source": "f2000007-0001-4000-8000-000000000001",
+        "target": "f2000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000007-c2",
+        "source": "f2000007-0001-4000-8000-000000000002",
+        "target": "f2000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f2000007-c3",
+        "source": "f2000007-0001-4000-8000-000000000002",
+        "target": "f2000007-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

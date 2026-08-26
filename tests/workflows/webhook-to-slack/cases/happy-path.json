@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": "Hello from workflow test",
+      "headers": {},
+      "query": {},
+      "params": { "path": "notify-slack" }
+    }
+  }
+]

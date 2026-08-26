@@ -1,0 +1,77 @@
+{
+  "id": "55dbb718-55d1-4e29-afb8-8a77ea8cbb03",
+  "name": "Expression Test",
+  "nodes": [
+    {
+      "id": "t1",
+      "data": {
+        "label": "Trigger",
+        "settings": {},
+        "parameters": {}
+      },
+      "type": "manualTrigger",
+      "position": {
+        "x": 0,
+        "y": 0
+      }
+    },
+    {
+      "id": "s1",
+      "data": {
+        "label": "Set",
+        "settings": {},
+        "parameters": {
+          "values": "{\"name\":\"Max\",\"greeting\":\"Hallo {{ $json.name }}\"}"
+        }
+      },
+      "type": "set",
+      "position": {
+        "x": 200,
+        "y": 0
+      }
+    },
+    {
+      "id": "l1",
+      "data": {
+        "label": "Log",
+        "settings": {},
+        "parameters": {
+          "message": "{{ $json.greeting }} from item {{ $itemIndex }}"
+        }
+      },
+      "type": "logOutput",
+      "position": {
+        "x": 400,
+        "y": 0
+      }
+    },
+    {
+      "id": "06f61839-efd5-481b-a732-1fa77b8f0e81",
+      "data": {
+        "label": "Fail",
+        "settings": {},
+        "parameters": {
+          "message": "Intentional failure for testing"
+        }
+      },
+      "type": "fail",
+      "position": {
+        "x": 265.65149707650494,
+        "y": -203.02153568619565
+      }
+    }
+  ],
+  "connections": [
+    {
+      "id": "c1",
+      "source": "t1",
+      "target": "s1"
+    },
+    {
+      "id": "c2",
+      "source": "s1",
+      "target": "l1"
+    }
+  ],
+  "settings": {}
+}

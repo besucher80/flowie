@@ -1,0 +1,73 @@
+{
+  "id": "webhook-hubspot-contact",
+  "name": "Webhook \u2192 HubSpot Contact",
+  "description": "POST /api/webhook/ops-hubspot creates a HubSpot contact. Body should include email. Needs hubspotApi.",
+  "category": "ops",
+  "credentials": [
+    "hubspotApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 HubSpot Contact",
+    "nodes": [
+      {
+        "id": "c5000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-hubspot",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c5000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"email\": \"{{ $json.body.email }}\", \"firstname\": \"{{ $json.body.firstname }}\", \"lastname\": \"{{ $json.body.lastname }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c5000003-0000-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "HubSpot",
+          "parameters": {
+            "credentialId": "",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c5000004-0000-4000-8000-000000000004",
+        "source": "c5000001-0000-4000-8000-000000000001",
+        "target": "c5000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c5000005-0000-4000-8000-000000000005",
+        "source": "c5000002-0000-4000-8000-000000000002",
+        "target": "c5000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "mkt-ai-copy-openai",
+  "name": "Marketing: AI Ad Copy \u2192 OpenAI \u2192 Slack",
+  "description": "POST /api/webhook/mkt-ai-copy drafts ad copy with OpenAI and posts to Slack. Body: product, audience. Needs openaiApi. Inspired by AI marketing / content templates.",
+  "category": "marketing",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Marketing: AI Ad Copy \u2192 OpenAI \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f1000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-ai-copy",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Brief",
+          "parameters": {
+            "values": "{\"product\":\"{{ $json.body.product }}\",\"audience\":\"{{ $json.body.audience }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000005-0001-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Copy",
+          "parameters": {
+            "credentialId": "test-openai",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "Write 3 short ad headlines and one CTA. No preamble.",
+            "userMessage": "Product: {{ $json.product }}. Audience: {{ $json.audience }}."
+          }
+        }
+      },
+      {
+        "id": "f1000005-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Ad copy draft:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000005-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000005-c1",
+        "source": "f1000005-0001-4000-8000-000000000001",
+        "target": "f1000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000005-c2",
+        "source": "f1000005-0001-4000-8000-000000000002",
+        "target": "f1000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f1000005-c3",
+        "source": "f1000005-0001-4000-8000-000000000003",
+        "target": "f1000005-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f1000005-c4",
+        "source": "f1000005-0001-4000-8000-000000000004",
+        "target": "f1000005-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

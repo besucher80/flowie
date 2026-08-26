@@ -1,0 +1,107 @@
+{
+  "id": "docs-filter-public",
+  "name": "Document Ops: Filter Public Docs from List",
+  "description": "Manual: split document list, keep visibility=public, Slack each. Inspired by publish / visibility filter document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Filter Public Docs from List",
+    "nodes": [
+      {
+        "id": "g2000007-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g2000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"docs\":[{\"title\":\"Handbook\",\"visibility\":\"public\"},{\"title\":\"Payroll\",\"visibility\":\"private\"},{\"title\":\"FAQ\",\"visibility\":\"public\"}]}"
+          }
+        }
+      },
+      {
+        "id": "g2000007-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "docs",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "g2000007-0001-4000-8000-000000000004",
+        "type": "filter",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Public",
+          "parameters": {
+            "field": "visibility",
+            "operator": "equals",
+            "value": "public"
+          }
+        }
+      },
+      {
+        "id": "g2000007-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Public doc: {{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000007-c1",
+        "source": "g2000007-0001-4000-8000-000000000001",
+        "target": "g2000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000007-c2",
+        "source": "g2000007-0001-4000-8000-000000000002",
+        "target": "g2000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000007-c3",
+        "source": "g2000007-0001-4000-8000-000000000003",
+        "target": "g2000007-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g2000007-c4",
+        "source": "g2000007-0001-4000-8000-000000000004",
+        "target": "g2000007-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

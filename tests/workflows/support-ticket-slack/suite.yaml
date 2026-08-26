@@ -1,0 +1,14 @@
+workflow: templates/support-ticket-slack.json
+cases:
+  - id: notify
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ticket.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "New ticket from" }

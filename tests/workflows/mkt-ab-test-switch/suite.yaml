@@ -1,0 +1,27 @@
+workflow: templates/mkt-ab-test-switch.json
+cases:
+  - id: variant-a
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/a.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "A/B A:" }
+
+  - id: variant-b
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/b.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "A/B B:" }

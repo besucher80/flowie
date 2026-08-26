@@ -1,0 +1,154 @@
+{
+  "id": "sales-ai-qualify-lead",
+  "name": "Sales: AI Qualify Lead \u2192 Slack",
+  "description": "POST /api/webhook/sales-ai-qualify. Body: { company, notes }. OpenAI replies only \"hot\" or \"cold\"; hot \u2192 Slack. Bind an openaiApi credential on Qualify (placeholder id test-openai) + Slack webhook URL. Inspired by AI sales lead workflows on n8n.io.",
+  "category": "sales",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Sales: AI Qualify Lead \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d2000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-ai-qualify",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead Context",
+          "parameters": {
+            "values": "{\"company\":\"{{ $json.body.company }}\",\"notes\":\"{{ $json.body.notes }}\",\"prompt\":\"Company: {{ $json.body.company }}. Notes: {{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Qualify",
+          "parameters": {
+            "credentialId": "test-openai",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "You are a B2B sales qualifier. Reply with exactly one word: hot or cold.",
+            "userMessage": "{{ $json.prompt }}"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Normalize Reply",
+          "parameters": {
+            "values": "{\"tier\":\"{{ $json.reply }}\",\"company\":\"{{ $json.company }}\",\"message\":\"AI qualified HOT: {{ $json.company }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000005",
+        "type": "if",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Hot?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "hot"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 1160,
+          "y": 80
+        },
+        "data": {
+          "label": "Hot \u2192 Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d2000001-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 1160,
+          "y": 280
+        },
+        "data": {
+          "label": "Cold \u2192 Log",
+          "parameters": {
+            "message": "Cold lead {{ $json.company }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000001-c1",
+        "source": "d2000001-0001-4000-8000-000000000001",
+        "target": "d2000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000001-c2",
+        "source": "d2000001-0001-4000-8000-000000000002",
+        "target": "d2000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000001-c3",
+        "source": "d2000001-0001-4000-8000-000000000003",
+        "target": "d2000001-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d2000001-c4",
+        "source": "d2000001-0001-4000-8000-000000000004",
+        "target": "d2000001-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "d2000001-c5",
+        "source": "d2000001-0001-4000-8000-000000000005",
+        "target": "d2000001-0001-4000-8000-000000000006",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "d2000001-c6",
+        "source": "d2000001-0001-4000-8000-000000000005",
+        "target": "d2000001-0001-4000-8000-000000000007",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "sales-cron-stale-telegram",
+  "name": "Sales: Daily Stale-Deal Ping \u2192 Telegram",
+  "description": "Cron every day at 09:00 pings Telegram with a stale-deal reminder. Needs telegramApi + chatId. Inspired by follow-up / inactivity sales templates.",
+  "category": "sales",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "Sales: Daily Stale-Deal Ping \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "d3000007-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 9 * * *"
+          }
+        }
+      },
+      {
+        "id": "d3000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"text\":\"Sales reminder: review deals with no activity >7 days.\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000007-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000007-c1",
+        "source": "d3000007-0001-4000-8000-000000000001",
+        "target": "d3000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000007-c2",
+        "source": "d3000007-0001-4000-8000-000000000002",
+        "target": "d3000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

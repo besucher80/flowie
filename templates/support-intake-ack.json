@@ -1,0 +1,90 @@
+{
+  "id": "support-intake-ack",
+  "name": "Support: Intake \u2192 Slack + HTTP ACK",
+  "description": "POST /api/webhook/support-intake logs to Slack and returns {ok:true}. Body: subject, email. Inspired by ticket intake ACK support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Intake \u2192 Slack + HTTP ACK",
+    "nodes": [
+      {
+        "id": "h1000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-intake",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"subject\":\"{{ $json.body.subject }}\",\"email\":\"{{ $json.body.email }}\",\"message\":\"Support intake: {{ $json.body.subject }} ({{ $json.body.email }})\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000006-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "h1000006-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"subject\":\"{{ $json.subject }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000006-c1",
+        "source": "h1000006-0001-4000-8000-000000000001",
+        "target": "h1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000006-c2",
+        "source": "h1000006-0001-4000-8000-000000000002",
+        "target": "h1000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h1000006-c3",
+        "source": "h1000006-0001-4000-8000-000000000002",
+        "target": "h1000006-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

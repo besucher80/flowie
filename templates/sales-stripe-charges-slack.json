@@ -1,0 +1,88 @@
+{
+  "id": "sales-stripe-charges-slack",
+  "name": "Sales: List Stripe Charges \u2192 Slack",
+  "description": "Manual: list recent Stripe charges and notify Slack. Needs stripeApi. Inspired by payment / revenue sales templates.",
+  "category": "sales",
+  "credentials": [
+    "stripeApi"
+  ],
+  "workflow": {
+    "name": "Sales: List Stripe Charges \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d4000008-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d4000008-0001-4000-8000-000000000002",
+        "type": "stripe",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Stripe",
+          "parameters": {
+            "credentialId": "test-stripe",
+            "limit": 5
+          }
+        }
+      },
+      {
+        "id": "d4000008-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Fetched Stripe charges (stripeOk={{ $json.stripeOk }})\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000008-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 800,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000008-c1",
+        "source": "d4000008-0001-4000-8000-000000000001",
+        "target": "d4000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000008-c2",
+        "source": "d4000008-0001-4000-8000-000000000002",
+        "target": "d4000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000008-c3",
+        "source": "d4000008-0001-4000-8000-000000000003",
+        "target": "d4000008-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

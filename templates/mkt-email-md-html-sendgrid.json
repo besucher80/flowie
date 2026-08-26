@@ -1,0 +1,95 @@
+{
+  "id": "mkt-email-md-html-sendgrid",
+  "name": "Marketing: Markdown Email \u2192 HTML \u2192 SendGrid",
+  "description": "POST /api/webhook/mkt-md-email converts markdown body to HTML text field and sends via SendGrid. Body: to, subject, markdown. Needs sendGridApi. Inspired by email campaign / content marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Markdown Email \u2192 HTML \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "f2000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-md-email",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"{{ $json.body.subject }}\",\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000006-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "f2000006-0001-4000-8000-000000000004",
+        "type": "sendGrid",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "hello@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.html }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000006-c1",
+        "source": "f2000006-0001-4000-8000-000000000001",
+        "target": "f2000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000006-c2",
+        "source": "f2000006-0001-4000-8000-000000000002",
+        "target": "f2000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f2000006-c3",
+        "source": "f2000006-0001-4000-8000-000000000003",
+        "target": "f2000006-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

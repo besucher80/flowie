@@ -1,0 +1,112 @@
+{
+  "id": "docs-gemini-plain-language",
+  "name": "Document Ops: Plain-Language Rewrite \u2192 Gemini \u2192 Slack",
+  "description": "POST /api/webhook/docs-gemini-plain rewrites document text in plain language with Gemini and posts to Slack. Body: text. Needs geminiApi. Inspired by AI rewrite / accessibility document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "geminiApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Plain-Language Rewrite \u2192 Gemini \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g3000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-gemini-plain",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g3000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Text",
+          "parameters": {
+            "values": "{\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000002-0001-4000-8000-000000000003",
+        "type": "geminiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Rewrite",
+          "parameters": {
+            "credentialId": "test-gemini",
+            "model": "gemini-2.0-flash",
+            "systemPrompt": "Rewrite in plain language for a general audience. Keep meaning. No preamble.",
+            "userMessage": "{{ $json.text }}"
+          }
+        }
+      },
+      {
+        "id": "g3000002-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Plain language:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000002-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000002-c1",
+        "source": "g3000002-0001-4000-8000-000000000001",
+        "target": "g3000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000002-c2",
+        "source": "g3000002-0001-4000-8000-000000000002",
+        "target": "g3000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g3000002-c3",
+        "source": "g3000002-0001-4000-8000-000000000003",
+        "target": "g3000002-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g3000002-c4",
+        "source": "g3000002-0001-4000-8000-000000000004",
+        "target": "g3000002-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

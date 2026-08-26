@@ -1,0 +1,90 @@
+{
+  "id": "docs-md-to-html-slack",
+  "name": "Document Ops: Markdown \u2192 HTML \u2192 Slack",
+  "description": "POST /api/webhook/docs-md-html converts markdown to HTML and notifies Slack. Body: markdown. Inspired by document conversion templates on n8n.io/workflows/categories/document-ops/.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Markdown \u2192 HTML \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g1000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-md-html",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "MD",
+          "parameters": {
+            "values": "{\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000001-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "g1000001-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Doc HTML ready ({{ $json.html }})"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000001-c1",
+        "source": "g1000001-0001-4000-8000-000000000001",
+        "target": "g1000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000001-c2",
+        "source": "g1000001-0001-4000-8000-000000000002",
+        "target": "g1000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g1000001-c3",
+        "source": "g1000001-0001-4000-8000-000000000003",
+        "target": "g1000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,13 @@
+workflow: templates/sales-filter-hot-leads.json
+cases:
+  - id: keeps-hot-only
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Log Hot"
+      outputContains:
+        json:
+          tier: hot

@@ -1,0 +1,24 @@
+workflow: templates/support-anthropic-draft.json
+cases:
+  - id: draft
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ticket.json
+    credentials:
+      test-anthropic:
+        type: anthropicApi
+        data: { accessToken: "sk-ant-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.anthropic.com }
+        response:
+          status: 200
+          json:
+            content:
+              - text: "Sorry for the trouble — please try resetting your password."
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Draft reply:" }

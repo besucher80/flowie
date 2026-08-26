@@ -1,0 +1,72 @@
+{
+  "id": "docs-notion-create",
+  "name": "Document Ops: Webhook \u2192 Notion Page",
+  "description": "POST /api/webhook/docs-notion creates a Notion document page. Body: title. Needs notionApi. Inspired by knowledge-base document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Webhook \u2192 Notion Page",
+    "nodes": [
+      {
+        "id": "g1000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-notion",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000002-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000002-c1",
+        "source": "g1000002-0001-4000-8000-000000000001",
+        "target": "g1000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000002-c2",
+        "source": "g1000002-0001-4000-8000-000000000002",
+        "target": "g1000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

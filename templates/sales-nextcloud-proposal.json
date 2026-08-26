@@ -1,0 +1,72 @@
+{
+  "id": "sales-nextcloud-proposal",
+  "name": "Sales: Proposal Text \u2192 Nextcloud",
+  "description": "POST /api/webhook/sales-proposal stores proposal text under /sales/proposals/. Body: customer, content. Needs nextcloudApi. Inspired by document/quote file workflows.",
+  "category": "sales",
+  "credentials": [
+    "nextcloudApi"
+  ],
+  "workflow": {
+    "name": "Sales: Proposal Text \u2192 Nextcloud",
+    "nodes": [
+      {
+        "id": "d3000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-proposal",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Proposal",
+          "parameters": {
+            "values": "{\"customer\":\"{{ $json.body.customer }}\",\"message\":\"{{ $json.body.content }}\",\"path\":\"/sales/proposals/{{ $json.body.customer }}.txt\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000003-0001-4000-8000-000000000003",
+        "type": "nextcloud",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Nextcloud",
+          "parameters": {
+            "credentialId": "",
+            "remotePath": "{{ $json.path }}",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000003-c1",
+        "source": "d3000003-0001-4000-8000-000000000001",
+        "target": "d3000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000003-c2",
+        "source": "d3000003-0001-4000-8000-000000000002",
+        "target": "d3000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

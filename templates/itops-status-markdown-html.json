@@ -1,0 +1,90 @@
+{
+  "id": "itops-status-markdown-html",
+  "name": "IT Ops: Status Update MD \u2192 HTML \u2192 Slack",
+  "description": "POST /api/webhook/itops-status-md converts status markdown to HTML and notifies Slack. Body: markdown. Inspired by status-page / comms IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Status Update MD \u2192 HTML \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e3000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-status-md",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "MD",
+          "parameters": {
+            "values": "{\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000007-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "e3000007-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Status update HTML ready ({{ $json.html }})"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000007-c1",
+        "source": "e3000007-0001-4000-8000-000000000001",
+        "target": "e3000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000007-c2",
+        "source": "e3000007-0001-4000-8000-000000000002",
+        "target": "e3000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000007-c3",
+        "source": "e3000007-0001-4000-8000-000000000003",
+        "target": "e3000007-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

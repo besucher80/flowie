@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": "This should fail at Slack",
+      "headers": {},
+      "query": {},
+      "params": { "path": "notify-slack" }
+    }
+  }
+]

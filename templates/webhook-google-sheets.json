@@ -1,0 +1,73 @@
+{
+  "id": "webhook-google-sheets",
+  "name": "Webhook \u2192 Google Sheets",
+  "description": "POST /api/webhook/ops-sheets appends a row. Needs googleApi credential + spreadsheetId.",
+  "category": "ops",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 Google Sheets",
+    "nodes": [
+      {
+        "id": "c1000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-sheets",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c1000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c1000003-0000-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Google Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Sheet1!A:Z",
+            "valuesJson": "[\"{{ $json.message }}\"]"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c1000004-0000-4000-8000-000000000004",
+        "source": "c1000001-0000-4000-8000-000000000001",
+        "target": "c1000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c1000005-0000-4000-8000-000000000005",
+        "source": "c1000002-0000-4000-8000-000000000002",
+        "target": "c1000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

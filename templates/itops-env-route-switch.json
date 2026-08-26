@@ -1,0 +1,151 @@
+{
+  "id": "itops-env-route-switch",
+  "name": "IT Ops: Environment \u2192 Route Alerts",
+  "description": "POST /api/webhook/itops-env routes by env (prod|staging|dev). Body: env, detail. Inspired by multi-environment ops alert routing templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Environment \u2192 Route Alerts",
+    "nodes": [
+      {
+        "id": "e3000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-env",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Evt",
+          "parameters": {
+            "values": "{\"env\":\"{{ $json.body.env }}\",\"detail\":\"{{ $json.body.detail }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Env",
+          "parameters": {
+            "field": "env",
+            "rules": "[{\"value\":\"prod\",\"output\":\"0\"},{\"value\":\"staging\",\"output\":\"1\"},{\"value\":\"dev\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 40
+        },
+        "data": {
+          "label": "Prod Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "PROD alert: {{ $json.detail }}"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000005",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Staging Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "Staging: {{ $json.detail }}"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "Dev Log",
+          "parameters": {
+            "message": "Dev: {{ $json.detail }}"
+          }
+        }
+      },
+      {
+        "id": "e3000008-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown Env",
+          "parameters": {
+            "message": "Unknown env {{ $json.env }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000008-c1",
+        "source": "e3000008-0001-4000-8000-000000000001",
+        "target": "e3000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000008-c2",
+        "source": "e3000008-0001-4000-8000-000000000002",
+        "target": "e3000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000008-c3",
+        "source": "e3000008-0001-4000-8000-000000000003",
+        "target": "e3000008-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "e3000008-c4",
+        "source": "e3000008-0001-4000-8000-000000000003",
+        "target": "e3000008-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "e3000008-c5",
+        "source": "e3000008-0001-4000-8000-000000000003",
+        "target": "e3000008-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "e3000008-c6",
+        "source": "e3000008-0001-4000-8000-000000000003",
+        "target": "e3000008-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

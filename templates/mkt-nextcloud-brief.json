@@ -1,0 +1,72 @@
+{
+  "id": "mkt-nextcloud-brief",
+  "name": "Marketing: Creative Brief \u2192 Nextcloud",
+  "description": "POST /api/webhook/mkt-nc-brief stores brief text under /marketing/briefs/. Body: name, content. Needs nextcloudApi. Inspired by asset / document marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "nextcloudApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Creative Brief \u2192 Nextcloud",
+    "nodes": [
+      {
+        "id": "f3000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-nc-brief",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "File",
+          "parameters": {
+            "values": "{\"path\":\"/marketing/briefs/{{ $json.body.name }}.txt\",\"message\":\"{{ $json.body.content }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000005-0001-4000-8000-000000000003",
+        "type": "nextcloud",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Nextcloud",
+          "parameters": {
+            "credentialId": "",
+            "remotePath": "{{ $json.path }}",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000005-c1",
+        "source": "f3000005-0001-4000-8000-000000000001",
+        "target": "f3000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000005-c2",
+        "source": "f3000005-0001-4000-8000-000000000002",
+        "target": "f3000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "docs-discord-published",
+  "name": "Document Ops: Published Doc \u2192 Discord",
+  "description": "POST /api/webhook/docs-discord announces a published document. Body: title. Inspired by community / changelog document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Published Doc \u2192 Discord",
+    "nodes": [
+      {
+        "id": "g3000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-discord",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g3000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Notice",
+          "parameters": {
+            "values": "{\"content\":\"Published: {{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000010-0001-4000-8000-000000000003",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.content }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000010-c1",
+        "source": "g3000010-0001-4000-8000-000000000001",
+        "target": "g3000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000010-c2",
+        "source": "g3000010-0001-4000-8000-000000000002",
+        "target": "g3000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

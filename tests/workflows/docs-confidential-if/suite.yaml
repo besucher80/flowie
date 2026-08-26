@@ -1,0 +1,26 @@
+workflow: templates/docs-confidential-if.json
+cases:
+  - id: confidential
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/yes.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Confidential review:" }
+
+  - id: public
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/no.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Public Log"
+      outputContains:
+        json:
+          confidential: "false"

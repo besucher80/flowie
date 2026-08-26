@@ -1,0 +1,59 @@
+:root {
+  --n8n-bg: #141414;
+  --n8n-bg-panel: #1e1e1e;
+  --n8n-bg-elevated: #2b2b2b;
+  --n8n-bg-input: #2a2a2a;
+  --n8n-border: #2e2e2e;
+  --n8n-border-strong: #3f3f3f;
+  --n8n-text: #ffffff;
+  --n8n-text-muted: #c0c0c0;
+  --n8n-text-dim: #7a7a7a;
+  --n8n-success: #32d583;
+  --n8n-success-dim: rgba(50, 213, 131, 0.16);
+  --n8n-cta: #ff6d5a;
+  --n8n-cta-hover: #ff5845;
+  --n8n-danger: #ee4f4f;
+  --n8n-warning: #fbbf24;
+  --n8n-warning-bg: #422006;
+  --n8n-canvas: #1a1a1a;
+  --n8n-grid-dot: #3a3a3a;
+  --n8n-nav-width: 60px;
+  --n8n-header-height: 56px;
+  --n8n-drawer-height: 34vh;
+  --n8n-radius: 8px;
+  --n8n-radius-lg: 12px;
+  --n8n-font: Inter, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#app {
+  margin: 0;
+  height: 100%;
+  font-family: var(--n8n-font);
+  background: var(--n8n-bg);
+  color: var(--n8n-text);
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  cursor: pointer;
+  font: inherit;
+}
+
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}

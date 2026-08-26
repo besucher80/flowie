@@ -1,0 +1,73 @@
+{
+  "id": "itops-sheets-change-log",
+  "name": "IT Ops: Change \u2192 Google Sheets Log",
+  "description": "POST /api/webhook/itops-sheets-log appends an ops change row. Body: actor, change. Needs googleApi + spreadsheetId. Inspired by ops logging IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Change \u2192 Google Sheets Log",
+    "nodes": [
+      {
+        "id": "e2000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-sheets-log",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Row",
+          "parameters": {
+            "values": "{\"valuesJson\":\"[[\\\"{{ $json.body.actor }}\\\",\\\"{{ $json.body.change }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000009-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Changes!A:B",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000009-c1",
+        "source": "e2000009-0001-4000-8000-000000000001",
+        "target": "e2000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000009-c2",
+        "source": "e2000009-0001-4000-8000-000000000002",
+        "target": "e2000009-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

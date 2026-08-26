@@ -1,0 +1,65 @@
+{
+  "id": "hello-world",
+  "name": "Hello World",
+  "description": "Manual trigger \u2192 Set a message \u2192 Log output. The classic first workflow.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Hello World",
+    "nodes": [
+      {
+        "id": "11111111-1111-4111-8111-111111111101",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "11111111-1111-4111-8111-111111111102",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"Hello from n8n-rebuild\", \"at\": \"{{ $itemIndex }}\"}"
+          }
+        }
+      },
+      {
+        "id": "11111111-1111-4111-8111-111111111103",
+        "type": "logOutput",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Hello log: {{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "11111111-1111-4111-8111-1111111111c1",
+        "source": "11111111-1111-4111-8111-111111111101",
+        "target": "11111111-1111-4111-8111-111111111102"
+      },
+      {
+        "id": "11111111-1111-4111-8111-1111111111c2",
+        "source": "11111111-1111-4111-8111-111111111102",
+        "target": "11111111-1111-4111-8111-111111111103"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,26 @@
+workflow: templates/mkt-coupon-code-if.json
+cases:
+  - id: eligible
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/yes.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Coupon for" }
+
+  - id: skip
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/no.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Skip Log"
+      outputContains:
+        json:
+          eligible: "false"

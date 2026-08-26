@@ -1,0 +1,73 @@
+{
+  "id": "docs-airtable-catalog",
+  "name": "Document Ops: Catalog Document \u2192 Airtable",
+  "description": "POST /api/webhook/docs-airtable logs a document into an Airtable catalog. Body: title, owner. Needs airtableApi. Inspired by document inventory / DAM catalog templates.",
+  "category": "document-ops",
+  "credentials": [
+    "airtableApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Catalog Document \u2192 Airtable",
+    "nodes": [
+      {
+        "id": "g2000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-airtable",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"owner\":\"{{ $json.body.owner }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000004-0001-4000-8000-000000000003",
+        "type": "airtable",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Airtable",
+          "parameters": {
+            "credentialId": "",
+            "baseId": "REPLACE_BASE_ID",
+            "table": "Documents",
+            "fieldsJson": "{\"Title\":\"{{ $json.title }}\",\"Owner\":\"{{ $json.owner }}\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000004-c1",
+        "source": "g2000004-0001-4000-8000-000000000001",
+        "target": "g2000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000004-c2",
+        "source": "g2000004-0001-4000-8000-000000000002",
+        "target": "g2000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

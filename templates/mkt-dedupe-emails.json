@@ -1,0 +1,104 @@
+{
+  "id": "mkt-dedupe-emails",
+  "name": "Marketing: Dedupe Email List",
+  "description": "Manual: split email list, removeDuplicates by email, log uniques. Inspired by list hygiene marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Dedupe Email List",
+    "nodes": [
+      {
+        "id": "f3000006-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "f3000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"emails\":[{\"email\":\"a@x.com\"},{\"email\":\"b@x.com\"},{\"email\":\"a@x.com\"}]}"
+          }
+        }
+      },
+      {
+        "id": "f3000006-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "emails",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "f3000006-0001-4000-8000-000000000004",
+        "type": "removeDuplicates",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Dedupe",
+          "parameters": {
+            "field": "email"
+          }
+        }
+      },
+      {
+        "id": "f3000006-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Unique",
+          "parameters": {
+            "message": "Unique {{ $json.email }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000006-c1",
+        "source": "f3000006-0001-4000-8000-000000000001",
+        "target": "f3000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000006-c2",
+        "source": "f3000006-0001-4000-8000-000000000002",
+        "target": "f3000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f3000006-c3",
+        "source": "f3000006-0001-4000-8000-000000000003",
+        "target": "f3000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f3000006-c4",
+        "source": "f3000006-0001-4000-8000-000000000004",
+        "target": "f3000006-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,112 @@
+{
+  "id": "itops-ai-triage-slack",
+  "name": "IT Ops: AI Triage Incident \u2192 Slack",
+  "description": "POST /api/webhook/itops-ai-triage asks OpenAI for severity+next steps, posts to Slack. Body: symptoms. Needs openaiApi. Inspired by AI IT Ops / incident triage templates.",
+  "category": "it-ops",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: AI Triage Incident \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e1000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-ai-triage",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Symptoms",
+          "parameters": {
+            "values": "{\"symptoms\":\"{{ $json.body.symptoms }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000009-0001-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Triage",
+          "parameters": {
+            "credentialId": "test-openai",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "You are an SRE. Reply with Severity: critical|warning|info and 3 short next steps.",
+            "userMessage": "{{ $json.symptoms }}"
+          }
+        }
+      },
+      {
+        "id": "e1000009-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"AI triage:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000009-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000009-c1",
+        "source": "e1000009-0001-4000-8000-000000000001",
+        "target": "e1000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000009-c2",
+        "source": "e1000009-0001-4000-8000-000000000002",
+        "target": "e1000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e1000009-c3",
+        "source": "e1000009-0001-4000-8000-000000000003",
+        "target": "e1000009-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e1000009-c4",
+        "source": "e1000009-0001-4000-8000-000000000004",
+        "target": "e1000009-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

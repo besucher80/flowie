@@ -1,0 +1,93 @@
+{
+  "id": "mkt-redis-campaign-flag",
+  "name": "Marketing: Set Campaign Live Flag \u2192 Redis + Slack",
+  "description": "POST /api/webhook/mkt-campaign-flag sets Redis key mkt:campaign:live and notifies Slack. Body: enabled, name. Needs redis. Inspired by campaign control marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "Marketing: Set Campaign Live Flag \u2192 Redis + Slack",
+    "nodes": [
+      {
+        "id": "f3000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-campaign-flag",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Flag",
+          "parameters": {
+            "values": "{\"key\":\"mkt:campaign:live\",\"value\":\"{{ $json.body.enabled }}\",\"message\":\"Campaign {{ $json.body.name }} live={{ $json.body.enabled }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000003-0001-4000-8000-000000000003",
+        "type": "redis",
+        "position": {
+          "x": 500,
+          "y": 80
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "{{ $json.key }}",
+            "value": "{{ $json.value }}"
+          }
+        }
+      },
+      {
+        "id": "f3000003-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 500,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000003-c1",
+        "source": "f3000003-0001-4000-8000-000000000001",
+        "target": "f3000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000003-c2",
+        "source": "f3000003-0001-4000-8000-000000000002",
+        "target": "f3000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f3000003-c3",
+        "source": "f3000003-0001-4000-8000-000000000002",
+        "target": "f3000003-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

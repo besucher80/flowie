@@ -1,0 +1,24 @@
+workflow: templates/itops-anthropic-postmortem.json
+cases:
+  - id: draft-to-slack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/timeline.json
+    credentials:
+      test-anthropic:
+        type: anthropicApi
+        data: { accessToken: "sk-ant-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.anthropic.com }
+        response:
+          status: 200
+          json:
+            content:
+              - text: "Summary: brief outage\nImpact: low\nRoot cause: bad deploy\nAction items: rollback"
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Postmortem draft:" }

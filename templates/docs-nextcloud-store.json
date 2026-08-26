@@ -1,0 +1,72 @@
+{
+  "id": "docs-nextcloud-store",
+  "name": "Document Ops: Text Doc \u2192 Nextcloud",
+  "description": "POST /api/webhook/docs-nextcloud stores document text. Body: name, content. Needs nextcloudApi. Inspired by file storage document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "nextcloudApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Text Doc \u2192 Nextcloud",
+    "nodes": [
+      {
+        "id": "g1000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-nextcloud",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "File",
+          "parameters": {
+            "values": "{\"path\":\"/documents/{{ $json.body.name }}.txt\",\"message\":\"{{ $json.body.content }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000003-0001-4000-8000-000000000003",
+        "type": "nextcloud",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Nextcloud",
+          "parameters": {
+            "credentialId": "",
+            "remotePath": "{{ $json.path }}",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000003-c1",
+        "source": "g1000003-0001-4000-8000-000000000001",
+        "target": "g1000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000003-c2",
+        "source": "g1000003-0001-4000-8000-000000000002",
+        "target": "g1000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "sales-trello-opportunity-card",
+  "name": "Sales: Opportunity \u2192 Trello Card",
+  "description": "POST /api/webhook/sales-trello creates a Trello card for the sales board. Needs trelloApi. Body: name, desc. Set listId.",
+  "category": "sales",
+  "credentials": [
+    "trelloApi"
+  ],
+  "workflow": {
+    "name": "Sales: Opportunity \u2192 Trello Card",
+    "nodes": [
+      {
+        "id": "d1000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-trello",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Card Fields",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"desc\":\"{{ $json.body.desc }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000010-0001-4000-8000-000000000003",
+        "type": "trello",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Trello Card",
+          "parameters": {
+            "credentialId": "",
+            "listId": "REPLACE_LIST_ID",
+            "name": "{{ $json.name }}",
+            "desc": "{{ $json.desc }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000010-c1",
+        "source": "d1000010-0001-4000-8000-000000000001",
+        "target": "d1000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000010-c2",
+        "source": "d1000010-0001-4000-8000-000000000002",
+        "target": "d1000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

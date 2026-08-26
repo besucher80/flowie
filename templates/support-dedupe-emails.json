@@ -1,0 +1,104 @@
+{
+  "id": "support-dedupe-emails",
+  "name": "Support: Dedupe Requester Emails",
+  "description": "Manual: split emails, removeDuplicates, log uniques. Inspired by duplicate-ticket / requester hygiene support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Dedupe Requester Emails",
+    "nodes": [
+      {
+        "id": "h2000007-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "h2000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"emails\":[{\"email\":\"a@x.com\"},{\"email\":\"b@x.com\"},{\"email\":\"a@x.com\"}]}"
+          }
+        }
+      },
+      {
+        "id": "h2000007-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "emails",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "h2000007-0001-4000-8000-000000000004",
+        "type": "removeDuplicates",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Dedupe",
+          "parameters": {
+            "field": "email"
+          }
+        }
+      },
+      {
+        "id": "h2000007-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Unique",
+          "parameters": {
+            "message": "Unique requester: {{ $json.email }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000007-c1",
+        "source": "h2000007-0001-4000-8000-000000000001",
+        "target": "h2000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000007-c2",
+        "source": "h2000007-0001-4000-8000-000000000002",
+        "target": "h2000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h2000007-c3",
+        "source": "h2000007-0001-4000-8000-000000000003",
+        "target": "h2000007-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "h2000007-c4",
+        "source": "h2000007-0001-4000-8000-000000000004",
+        "target": "h2000007-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

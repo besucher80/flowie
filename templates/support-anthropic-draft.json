@@ -1,0 +1,112 @@
+{
+  "id": "support-anthropic-draft",
+  "name": "Support: Draft Reply \u2192 Anthropic \u2192 Slack",
+  "description": "POST /api/webhook/support-draft drafts a customer reply with Anthropic and posts to Slack. Body: ticket. Needs anthropicApi. Inspired by AI reply assist support templates.",
+  "category": "support",
+  "credentials": [
+    "anthropicApi"
+  ],
+  "workflow": {
+    "name": "Support: Draft Reply \u2192 Anthropic \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h2000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-draft",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"ticket\":\"{{ $json.body.ticket }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000002-0001-4000-8000-000000000003",
+        "type": "anthropicChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Draft",
+          "parameters": {
+            "credentialId": "test-anthropic",
+            "model": "claude-3-5-haiku-latest",
+            "systemPrompt": "Draft a short, empathetic customer support reply. No preamble.",
+            "userMessage": "{{ $json.ticket }}"
+          }
+        }
+      },
+      {
+        "id": "h2000002-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Draft reply:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000002-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000002-c1",
+        "source": "h2000002-0001-4000-8000-000000000001",
+        "target": "h2000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000002-c2",
+        "source": "h2000002-0001-4000-8000-000000000002",
+        "target": "h2000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h2000002-c3",
+        "source": "h2000002-0001-4000-8000-000000000003",
+        "target": "h2000002-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "h2000002-c4",
+        "source": "h2000002-0001-4000-8000-000000000004",
+        "target": "h2000002-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

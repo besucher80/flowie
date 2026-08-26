@@ -1,0 +1,134 @@
+{
+  "id": "sales-redis-lead-tally",
+  "name": "Sales: Lead \u2192 Redis Tally + Slack",
+  "description": "POST /api/webhook/sales-redis-lead increments a Redis counter then pings Slack. Body: email. Needs redis. Inspired by lead-volume / KPI sales templates.",
+  "category": "sales",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "Sales: Lead \u2192 Redis Tally + Slack",
+    "nodes": [
+      {
+        "id": "d4000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-redis-lead",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"key\":\"sales:lead-count\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000002-0001-4000-8000-000000000003",
+        "type": "redis",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Redis Get",
+          "parameters": {
+            "credentialId": "",
+            "operation": "get",
+            "key": "{{ $json.key }}",
+            "value": ""
+          }
+        }
+      },
+      {
+        "id": "d4000002-0001-4000-8000-000000000004",
+        "type": "code",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Bump",
+          "parameters": {
+            "jsCode": "return $input.map((item) => { const n = Number(item.json.redisValue ?? 0) || 0; return { json: { ...item.json, count: n + 1, value: String(n + 1), message: `Lead ${item.json.email} \u2014 tally ${n + 1}` } }; });"
+          }
+        }
+      },
+      {
+        "id": "d4000002-0001-4000-8000-000000000005",
+        "type": "redis",
+        "position": {
+          "x": 860,
+          "y": 80
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "{{ $json.key }}",
+            "value": "{{ $json.value }}"
+          }
+        }
+      },
+      {
+        "id": "d4000002-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000002-c1",
+        "source": "d4000002-0001-4000-8000-000000000001",
+        "target": "d4000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000002-c2",
+        "source": "d4000002-0001-4000-8000-000000000002",
+        "target": "d4000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000002-c3",
+        "source": "d4000002-0001-4000-8000-000000000003",
+        "target": "d4000002-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d4000002-c4",
+        "source": "d4000002-0001-4000-8000-000000000004",
+        "target": "d4000002-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "d4000002-c5",
+        "source": "d4000002-0001-4000-8000-000000000004",
+        "target": "d4000002-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

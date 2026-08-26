@@ -1,0 +1,129 @@
+{
+  "id": "support-merge-ticket-customer",
+  "name": "Support: Merge Ticket + Customer \u2192 Slack",
+  "description": "Manual: merges ticket and customer branches, posts enriched Slack message. Inspired by enrichment / context-merge support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Merge Ticket + Customer \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h3000009-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "h3000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 80
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"subject\":\"Cannot login\",\"priority\":\"high\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000009-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 320
+        },
+        "data": {
+          "label": "Customer",
+          "parameters": {
+            "values": "{\"email\":\"ada@x.com\",\"plan\":\"enterprise\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000009-0001-4000-8000-000000000004",
+        "type": "merge",
+        "position": {
+          "x": 500,
+          "y": 200
+        },
+        "data": {
+          "label": "Merge",
+          "parameters": {
+            "mode": "combine",
+            "chooseBranch": "0"
+          }
+        }
+      },
+      {
+        "id": "h3000009-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 200
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"{{ $json.priority }}: {{ $json.subject }} ({{ $json.email }}, {{ $json.plan }})\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000009-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 200
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000009-c1",
+        "source": "h3000009-0001-4000-8000-000000000001",
+        "target": "h3000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000009-c2",
+        "source": "h3000009-0001-4000-8000-000000000001",
+        "target": "h3000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h3000009-c3",
+        "source": "h3000009-0001-4000-8000-000000000002",
+        "target": "h3000009-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "h3000009-c4",
+        "source": "h3000009-0001-4000-8000-000000000003",
+        "target": "h3000009-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "h3000009-c5",
+        "source": "h3000009-0001-4000-8000-000000000004",
+        "target": "h3000009-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "h3000009-c6",
+        "source": "h3000009-0001-4000-8000-000000000005",
+        "target": "h3000009-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

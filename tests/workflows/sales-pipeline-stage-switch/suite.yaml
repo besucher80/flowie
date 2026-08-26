@@ -1,0 +1,26 @@
+workflow: templates/sales-pipeline-stage-switch.json
+cases:
+  - id: proposal-slack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/proposal.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Proposal ready:" }
+
+  - id: discovery-log
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/discovery.json
+    intercepts: []
+    expect:
+      status: success
+      node: Discovery
+      outputContains:
+        json:
+          stage: discovery

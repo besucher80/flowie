@@ -1,0 +1,26 @@
+workflow: templates/support-gemini-categorize.json
+cases:
+  - id: categorize
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/msg.json
+    credentials:
+      test-gemini:
+        type: geminiApi
+        data: { accessToken: "test-key" }
+    intercepts:
+      - match: { method: POST, urlContains: generativelanguage.googleapis.com }
+        response:
+          status: 200
+          json:
+            candidates:
+              - content:
+                  parts:
+                    - text: "billing — invoice dispute"
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Category:" }

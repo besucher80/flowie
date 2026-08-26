@@ -1,0 +1,18 @@
+workflow: templates/docs-intake-ack.json
+cases:
+  - id: intake
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/intake.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Doc intake:" }
+      node: ACK
+      outputContains:
+        json:
+          title: "Handbook"

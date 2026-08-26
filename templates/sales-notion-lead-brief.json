@@ -1,0 +1,72 @@
+{
+  "id": "sales-notion-lead-brief",
+  "name": "Sales: Lead Brief \u2192 Notion Page",
+  "description": "POST /api/webhook/sales-notion creates a Notion page for the AE briefing. Needs notionApi. Body: title, notes.",
+  "category": "sales",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Sales: Lead Brief \u2192 Notion Page",
+    "nodes": [
+      {
+        "id": "d1000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-notion",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Brief",
+          "parameters": {
+            "values": "{\"title\":\"Lead: {{ $json.body.title }} — {{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000008-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Notion Page",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000008-c1",
+        "source": "d1000008-0001-4000-8000-000000000001",
+        "target": "d1000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000008-c2",
+        "source": "d1000008-0001-4000-8000-000000000002",
+        "target": "d1000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

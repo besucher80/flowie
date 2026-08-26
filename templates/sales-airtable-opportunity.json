@@ -1,0 +1,93 @@
+{
+  "id": "sales-airtable-opportunity",
+  "name": "Sales: Webhook \u2192 Airtable Opportunity",
+  "description": "POST /api/webhook/sales-airtable creates an opportunity row then Slack-pings. Needs airtableApi + base/table + Slack URL.",
+  "category": "sales",
+  "credentials": [
+    "airtableApi"
+  ],
+  "workflow": {
+    "name": "Sales: Webhook \u2192 Airtable Opportunity",
+    "nodes": [
+      {
+        "id": "d1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-airtable",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Opportunity",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"stage\":\"{{ $json.body.stage }}\",\"amount\":\"{{ $json.body.amount }}\",\"message\":\"Opportunity {{ $json.body.name }} \u2192 {{ $json.body.stage }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000007-0001-4000-8000-000000000003",
+        "type": "airtable",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Airtable",
+          "parameters": {
+            "credentialId": "",
+            "baseId": "REPLACE_BASE_ID",
+            "table": "Opportunities",
+            "fieldsJson": "{\"Name\":\"{{ $json.name }}\",\"Stage\":\"{{ $json.stage }}\",\"Amount\":\"{{ $json.amount }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000007-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000007-c1",
+        "source": "d1000007-0001-4000-8000-000000000001",
+        "target": "d1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000007-c2",
+        "source": "d1000007-0001-4000-8000-000000000002",
+        "target": "d1000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000007-c3",
+        "source": "d1000007-0001-4000-8000-000000000002",
+        "target": "d1000007-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

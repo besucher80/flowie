@@ -1,0 +1,69 @@
+{
+  "id": "sales-discord-lead-alert",
+  "name": "Sales: Lead Alert \u2192 Discord",
+  "description": "POST /api/webhook/sales-discord. Body: text. Set Discord webhook URL. Inspired by Discord sales notification templates on n8n.io/workflows/categories/sales/.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Lead Alert \u2192 Discord",
+    "nodes": [
+      {
+        "id": "d3000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-discord",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"message\":\"New sales lead: {{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000001-0001-4000-8000-000000000003",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000001-c1",
+        "source": "d3000001-0001-4000-8000-000000000001",
+        "target": "d3000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000001-c2",
+        "source": "d3000001-0001-4000-8000-000000000002",
+        "target": "d3000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

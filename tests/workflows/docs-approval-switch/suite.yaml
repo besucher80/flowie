@@ -1,0 +1,37 @@
+workflow: templates/docs-approval-switch.json
+cases:
+  - id: draft
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/draft.json
+    expect:
+      status: success
+      node: draft log
+      outputContains:
+        json: { _log: "Draft: Spec" }
+
+  - id: review
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/review.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Please review: Spec" }
+
+  - id: published
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/published.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Published: Spec" }

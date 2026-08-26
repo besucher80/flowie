@@ -1,0 +1,46 @@
+workflow: templates/sales-ai-qualify-lead.json
+cases:
+  - id: hot-to-slack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/hot.json
+    credentials:
+      test-openai:
+        type: openaiApi
+        data: { accessToken: "sk-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.openai.com }
+        response:
+          status: 200
+          json:
+            choices:
+              - message: { content: "hot" }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "AI qualified HOT:" }
+
+  - id: cold-to-log
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/cold.json
+    credentials:
+      test-openai:
+        type: openaiApi
+        data: { accessToken: "sk-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.openai.com }
+        response:
+          status: 200
+          json:
+            choices:
+              - message: { content: "cold" }
+    expect:
+      status: success
+      node: "Cold → Log"
+      outputContains:
+        json:
+          tier: cold

@@ -1,0 +1,112 @@
+{
+  "id": "itops-gemini-runbook",
+  "name": "IT Ops: Gemini Runbook Hint \u2192 Slack",
+  "description": "POST /api/webhook/itops-gemini-runbook asks Gemini for next steps and posts to Slack. Body: alert. Needs geminiApi. Inspired by AI IT Ops / runbook assist templates.",
+  "category": "it-ops",
+  "credentials": [
+    "geminiApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Gemini Runbook Hint \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e3000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-gemini-runbook",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"alert\":\"{{ $json.body.alert }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000003-0001-4000-8000-000000000003",
+        "type": "geminiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Runbook",
+          "parameters": {
+            "credentialId": "test-gemini",
+            "model": "gemini-2.0-flash",
+            "systemPrompt": "You are an SRE. Reply with 3 numbered runbook steps only.",
+            "userMessage": "{{ $json.alert }}"
+          }
+        }
+      },
+      {
+        "id": "e3000003-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Runbook hint:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000003-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000003-c1",
+        "source": "e3000003-0001-4000-8000-000000000001",
+        "target": "e3000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000003-c2",
+        "source": "e3000003-0001-4000-8000-000000000002",
+        "target": "e3000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000003-c3",
+        "source": "e3000003-0001-4000-8000-000000000003",
+        "target": "e3000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e3000003-c4",
+        "source": "e3000003-0001-4000-8000-000000000004",
+        "target": "e3000003-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

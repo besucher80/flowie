@@ -1,0 +1,112 @@
+{
+  "id": "docs-review-deadline",
+  "name": "Document Ops: Review Deadline (+2d) \u2192 Slack",
+  "description": "POST /api/webhook/docs-deadline adds 2 days as review deadline and notifies Slack. Body: title. Inspired by document review SLA / reminder templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Review Deadline (+2d) \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g2000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-deadline",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000010-0001-4000-8000-000000000003",
+        "type": "dateTime",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Deadline +2d",
+          "parameters": {
+            "action": "add",
+            "inputField": "",
+            "outputField": "deadline",
+            "format": "YYYY-MM-DD HH:mm:ss",
+            "amount": 2,
+            "unit": "days"
+          }
+        }
+      },
+      {
+        "id": "g2000010-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Review \\\"{{ $json.title }}\\\" by {{ $json.deadline }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000010-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000010-c1",
+        "source": "g2000010-0001-4000-8000-000000000001",
+        "target": "g2000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000010-c2",
+        "source": "g2000010-0001-4000-8000-000000000002",
+        "target": "g2000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000010-c3",
+        "source": "g2000010-0001-4000-8000-000000000003",
+        "target": "g2000010-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g2000010-c4",
+        "source": "g2000010-0001-4000-8000-000000000004",
+        "target": "g2000010-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

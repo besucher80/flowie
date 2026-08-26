@@ -1,0 +1,111 @@
+{
+  "id": "mkt-coupon-code-if",
+  "name": "Marketing: Coupon Eligibility \u2192 Route",
+  "description": "POST /api/webhook/mkt-coupon grants coupon if eligible=true \u2192 Slack else Log. Body: email, eligible. Inspired by promo / coupon marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Coupon Eligibility \u2192 Route",
+    "nodes": [
+      {
+        "id": "f4000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-coupon",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"eligible\":\"{{ $json.body.eligible }}\",\"message\":\"Coupon for {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000002-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Eligible?",
+          "parameters": {
+            "field": "eligible",
+            "operator": "equals",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "id": "f4000002-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 80
+        },
+        "data": {
+          "label": "Grant Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f4000002-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 280
+        },
+        "data": {
+          "label": "Skip Log",
+          "parameters": {
+            "message": "Not eligible: {{ $json.email }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000002-c1",
+        "source": "f4000002-0001-4000-8000-000000000001",
+        "target": "f4000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000002-c2",
+        "source": "f4000002-0001-4000-8000-000000000002",
+        "target": "f4000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f4000002-c3",
+        "source": "f4000002-0001-4000-8000-000000000003",
+        "target": "f4000002-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "f4000002-c4",
+        "source": "f4000002-0001-4000-8000-000000000003",
+        "target": "f4000002-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "mkt-sms-promo-twilio",
+  "name": "Marketing: Flash Promo \u2192 Twilio SMS",
+  "description": "POST /api/webhook/mkt-sms sends a short promo SMS. Body: to, text. Needs twilioApi. Inspired by SMS campaign marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Flash Promo \u2192 Twilio SMS",
+    "nodes": [
+      {
+        "id": "f2000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-sms",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "SMS",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000004-0001-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio",
+          "parameters": {
+            "credentialId": "",
+            "from": "+10000000000",
+            "to": "{{ $json.to }}",
+            "body": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000004-c1",
+        "source": "f2000004-0001-4000-8000-000000000001",
+        "target": "f2000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000004-c2",
+        "source": "f2000004-0001-4000-8000-000000000002",
+        "target": "f2000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

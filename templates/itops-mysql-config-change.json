@@ -1,0 +1,71 @@
+{
+  "id": "itops-mysql-config-change",
+  "name": "IT Ops: Config Change \u2192 MySQL Log",
+  "description": "POST /api/webhook/itops-mysql-config logs a config change. Body: key, value. Needs mysql. Inspired by configuration management IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "mysql"
+  ],
+  "workflow": {
+    "name": "IT Ops: Config Change \u2192 MySQL Log",
+    "nodes": [
+      {
+        "id": "e2000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-mysql-config",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Change",
+          "parameters": {
+            "values": "{\"key\":\"{{ $json.body.key }}\",\"value\":\"{{ $json.body.value }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000004-0001-4000-8000-000000000003",
+        "type": "mysql",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO config_changes (`key`, `value`) VALUES ('{{ $json.key }}', '{{ $json.value }}')"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000004-c1",
+        "source": "e2000004-0001-4000-8000-000000000001",
+        "target": "e2000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000004-c2",
+        "source": "e2000004-0001-4000-8000-000000000002",
+        "target": "e2000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "itops-access-request-jira",
+  "name": "IT Ops: Access Request \u2192 Jira",
+  "description": "POST /api/webhook/itops-access creates a Jira Task. Body: user, system, reason. Needs jiraApi. Inspired by user access management IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "jiraApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Access Request \u2192 Jira",
+    "nodes": [
+      {
+        "id": "e1000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-access",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Request",
+          "parameters": {
+            "values": "{\"message\":\"Access request: {{ $json.body.user }} \u2192 {{ $json.body.system }} ({{ $json.body.reason }})\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000003-0001-4000-8000-000000000003",
+        "type": "jira",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Jira",
+          "parameters": {
+            "credentialId": "",
+            "siteUrl": "https://your-domain.atlassian.net",
+            "projectKey": "ITOPS",
+            "summary": "{{ $json.message }}",
+            "issueType": "Task"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000003-c1",
+        "source": "e1000003-0001-4000-8000-000000000001",
+        "target": "e1000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000003-c2",
+        "source": "e1000003-0001-4000-8000-000000000002",
+        "target": "e1000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

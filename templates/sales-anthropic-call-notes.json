@@ -1,0 +1,114 @@
+{
+  "id": "sales-anthropic-call-notes",
+  "name": "Sales: Call Notes \u2192 Anthropic \u2192 Notion",
+  "description": "POST /api/webhook/sales-call-notes summarizes notes with Anthropic and creates a Notion page. Body: company, notes. Needs anthropicApi + notionApi. Inspired by AI sales note/CRM templates.",
+  "category": "sales",
+  "credentials": [
+    "anthropicApi",
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Sales: Call Notes \u2192 Anthropic \u2192 Notion",
+    "nodes": [
+      {
+        "id": "d3000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-call-notes",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Context",
+          "parameters": {
+            "values": "{\"company\":\"{{ $json.body.company }}\",\"notes\":\"{{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000006-0001-4000-8000-000000000003",
+        "type": "anthropicChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Summarize",
+          "parameters": {
+            "credentialId": "test-anthropic",
+            "model": "claude-3-5-haiku-latest",
+            "systemPrompt": "Summarize this sales call in 3 bullet points for CRM.",
+            "userMessage": "Company: {{ $json.company }}\nNotes: {{ $json.notes }}"
+          }
+        }
+      },
+      {
+        "id": "d3000006-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Notion Title",
+          "parameters": {
+            "values": "{\"title\":\"Call notes: {{ $json.company }}\",\"summary\":\"{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000006-0001-4000-8000-000000000005",
+        "type": "notion",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }} \u2014 {{ $json.summary }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000006-c1",
+        "source": "d3000006-0001-4000-8000-000000000001",
+        "target": "d3000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000006-c2",
+        "source": "d3000006-0001-4000-8000-000000000002",
+        "target": "d3000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000006-c3",
+        "source": "d3000006-0001-4000-8000-000000000003",
+        "target": "d3000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d3000006-c4",
+        "source": "d3000006-0001-4000-8000-000000000004",
+        "target": "d3000006-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

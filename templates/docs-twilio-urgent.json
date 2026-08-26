@@ -1,0 +1,73 @@
+{
+  "id": "docs-twilio-urgent",
+  "name": "Document Ops: Urgent Publish \u2192 Twilio SMS",
+  "description": "POST /api/webhook/docs-sms sends an urgent publish SMS. Body: to, text. Needs twilioApi. Inspired by critical document alert templates.",
+  "category": "document-ops",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Urgent Publish \u2192 Twilio SMS",
+    "nodes": [
+      {
+        "id": "g4000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-sms",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "SMS",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000003-0001-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio",
+          "parameters": {
+            "credentialId": "",
+            "from": "+10000000000",
+            "to": "{{ $json.to }}",
+            "body": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000003-c1",
+        "source": "g4000003-0001-4000-8000-000000000001",
+        "target": "g4000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000003-c2",
+        "source": "g4000003-0001-4000-8000-000000000002",
+        "target": "g4000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

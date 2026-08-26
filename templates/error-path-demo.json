@@ -1,0 +1,88 @@
+{
+  "id": "error-path-demo",
+  "name": "Error Path Demo",
+  "description": "Fails on purpose with continueOnFail, then continues on the error output to Log. Tip: you can also point Settings \u2192 Error workflow at a separate Error Trigger workflow.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Error Path Demo",
+    "nodes": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "type": "fail",
+        "position": {
+          "x": 340,
+          "y": 180
+        },
+        "data": {
+          "label": "Fail",
+          "parameters": {
+            "message": "Intentional demo failure"
+          },
+          "settings": {
+            "continueOnFail": true
+          }
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03",
+        "type": "logOutput",
+        "position": {
+          "x": 620,
+          "y": 80
+        },
+        "data": {
+          "label": "Log (main \u2014 skipped)",
+          "parameters": {
+            "message": "Log (main \u2014 skipped): {{ $json }}"
+          }
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04",
+        "type": "logOutput",
+        "position": {
+          "x": 620,
+          "y": 280
+        },
+        "data": {
+          "label": "Log (error path)",
+          "parameters": {
+            "message": "Log (error path): {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac1",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02"
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac2",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03"
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac3",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04",
+        "sourceHandle": "error"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,131 @@
+{
+  "id": "mkt-ab-test-switch",
+  "name": "Marketing: A/B Variant \u2192 Route",
+  "description": "POST /api/webhook/mkt-ab routes by variant (a|b). Body: variant, campaign. Inspired by A/B testing marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: A/B Variant \u2192 Route",
+    "nodes": [
+      {
+        "id": "f4000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-ab",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 200
+        },
+        "data": {
+          "label": "Test",
+          "parameters": {
+            "values": "{\"variant\":\"{{ $json.body.variant }}\",\"campaign\":\"{{ $json.body.campaign }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000003-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 200
+        },
+        "data": {
+          "label": "Variant",
+          "parameters": {
+            "field": "variant",
+            "rules": "[{\"value\":\"a\",\"output\":\"0\"},{\"value\":\"b\",\"output\":\"1\"}]"
+          }
+        }
+      },
+      {
+        "id": "f4000003-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 80
+        },
+        "data": {
+          "label": "Variant A",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "A/B A: {{ $json.campaign }}"
+          }
+        }
+      },
+      {
+        "id": "f4000003-0001-4000-8000-000000000005",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 220
+        },
+        "data": {
+          "label": "Variant B",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "A/B B: {{ $json.campaign }}"
+          }
+        }
+      },
+      {
+        "id": "f4000003-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 360
+        },
+        "data": {
+          "label": "Unknown",
+          "parameters": {
+            "message": "Unknown variant {{ $json.variant }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000003-c1",
+        "source": "f4000003-0001-4000-8000-000000000001",
+        "target": "f4000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000003-c2",
+        "source": "f4000003-0001-4000-8000-000000000002",
+        "target": "f4000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f4000003-c3",
+        "source": "f4000003-0001-4000-8000-000000000003",
+        "target": "f4000003-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "f4000003-c4",
+        "source": "f4000003-0001-4000-8000-000000000003",
+        "target": "f4000003-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "f4000003-c5",
+        "source": "f4000003-0001-4000-8000-000000000003",
+        "target": "f4000003-0001-4000-8000-000000000006",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,25 @@
+workflow: templates/sales-lead-score-route.json
+cases:
+  - id: hot-lead
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/hot.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: slackWebhook
+      outputContains: { json: { slackOk: true } }
+
+  - id: cold-lead
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/cold.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Cold → Log"
+      outputContains:
+        json:
+          tier: cold

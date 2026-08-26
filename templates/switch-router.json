@@ -1,0 +1,146 @@
+{
+  "id": "switch-router",
+  "name": "Switch Router",
+  "description": "Routes items by a channel field to outputs 0/1/2/default.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Switch Router",
+    "nodes": [
+      {
+        "id": "66666666-6666-4666-8666-666666666601",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666602",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"channel\": \"email\"}"
+          }
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666603",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Switch",
+          "parameters": {
+            "field": "channel",
+            "rules": "[{\"value\":\"slack\",\"output\":\"0\"},{\"value\":\"email\",\"output\":\"1\"},{\"value\":\"sms\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666604",
+        "type": "logOutput",
+        "position": {
+          "x": 760,
+          "y": 40
+        },
+        "data": {
+          "label": "Log slack",
+          "parameters": {
+            "message": "Log slack: {{ $json }}"
+          }
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666605",
+        "type": "logOutput",
+        "position": {
+          "x": 760,
+          "y": 160
+        },
+        "data": {
+          "label": "Log email",
+          "parameters": {
+            "message": "Log email: {{ $json }}"
+          }
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666606",
+        "type": "logOutput",
+        "position": {
+          "x": 760,
+          "y": 280
+        },
+        "data": {
+          "label": "Log sms",
+          "parameters": {
+            "message": "Log sms: {{ $json }}"
+          }
+        }
+      },
+      {
+        "id": "66666666-6666-4666-8666-666666666607",
+        "type": "logOutput",
+        "position": {
+          "x": 760,
+          "y": 400
+        },
+        "data": {
+          "label": "Log default",
+          "parameters": {
+            "message": "Log default: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "66666666-6666-4666-8666-6666666666c1",
+        "source": "66666666-6666-4666-8666-666666666601",
+        "target": "66666666-6666-4666-8666-666666666602"
+      },
+      {
+        "id": "66666666-6666-4666-8666-6666666666c2",
+        "source": "66666666-6666-4666-8666-666666666602",
+        "target": "66666666-6666-4666-8666-666666666603"
+      },
+      {
+        "id": "66666666-6666-4666-8666-6666666666c3",
+        "source": "66666666-6666-4666-8666-666666666603",
+        "target": "66666666-6666-4666-8666-666666666604",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "66666666-6666-4666-8666-6666666666c4",
+        "source": "66666666-6666-4666-8666-666666666603",
+        "target": "66666666-6666-4666-8666-666666666605",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "66666666-6666-4666-8666-6666666666c5",
+        "source": "66666666-6666-4666-8666-666666666603",
+        "target": "66666666-6666-4666-8666-666666666606",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "66666666-6666-4666-8666-6666666666c6",
+        "source": "66666666-6666-4666-8666-666666666603",
+        "target": "66666666-6666-4666-8666-666666666607",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

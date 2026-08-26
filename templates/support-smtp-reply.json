@@ -1,0 +1,74 @@
+{
+  "id": "support-smtp-reply",
+  "name": "Support: Manual Reply \u2192 SMTP",
+  "description": "POST /api/webhook/support-smtp emails a support reply. Body: to, subject, body. Needs smtp. Inspired by email reply / outbound support templates.",
+  "category": "support",
+  "credentials": [
+    "smtp"
+  ],
+  "workflow": {
+    "name": "Support: Manual Reply \u2192 SMTP",
+    "nodes": [
+      {
+        "id": "h3000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-smtp",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"{{ $json.body.subject }}\",\"text\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000007-0001-4000-8000-000000000003",
+        "type": "sendEmail",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SMTP",
+          "parameters": {
+            "credentialId": "",
+            "from": "support@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000007-c1",
+        "source": "h3000007-0001-4000-8000-000000000001",
+        "target": "h3000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000007-c2",
+        "source": "h3000007-0001-4000-8000-000000000002",
+        "target": "h3000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

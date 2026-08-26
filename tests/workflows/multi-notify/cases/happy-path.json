@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": "hello from suite",
+      "headers": {},
+      "query": {},
+      "params": { "path": "multi-notify" }
+    }
+  }
+]

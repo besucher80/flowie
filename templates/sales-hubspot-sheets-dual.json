@@ -1,0 +1,96 @@
+{
+  "id": "sales-hubspot-sheets-dual",
+  "name": "Sales: Lead \u2192 HubSpot + Sheets Dual-Write",
+  "description": "POST /api/webhook/sales-dual-crm writes HubSpot contact and appends a Sheets row. Body: email, firstname, lastname. Needs hubspotApi + googleApi. Inspired by CRM sync sales templates.",
+  "category": "sales",
+  "credentials": [
+    "hubspotApi",
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Sales: Lead \u2192 HubSpot + Sheets Dual-Write",
+    "nodes": [
+      {
+        "id": "d4000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-dual-crm",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"firstname\":\"{{ $json.body.firstname }}\",\"lastname\":\"{{ $json.body.lastname }}\",\"valuesJson\":\"[[\\\"{{ $json.body.email }}\\\",\\\"{{ $json.body.firstname }}\\\",\\\"{{ $json.body.lastname }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000010-0001-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "HubSpot",
+          "parameters": {
+            "credentialId": "",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      },
+      {
+        "id": "d4000010-0001-4000-8000-000000000004",
+        "type": "googleSheets",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Leads!A:C",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000010-c1",
+        "source": "d4000010-0001-4000-8000-000000000001",
+        "target": "d4000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000010-c2",
+        "source": "d4000010-0001-4000-8000-000000000002",
+        "target": "d4000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000010-c3",
+        "source": "d4000010-0001-4000-8000-000000000002",
+        "target": "d4000010-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

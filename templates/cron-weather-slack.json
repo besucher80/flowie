@@ -1,0 +1,91 @@
+{
+  "id": "cron-weather-slack",
+  "name": "Cron \u2192 OpenWeatherMap \u2192 Slack",
+  "description": "Hourly weather for Berlin posted to Slack. Needs openWeatherApi credential + Slack Incoming Webhook URL.",
+  "category": "notify",
+  "credentials": [
+    "openWeatherApi"
+  ],
+  "workflow": {
+    "name": "Cron \u2192 OpenWeatherMap \u2192 Slack",
+    "nodes": [
+      {
+        "id": "aa555555-5555-4555-8555-555555555501",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron Trigger",
+          "parameters": {
+            "cronExpression": "0 * * * *"
+          }
+        }
+      },
+      {
+        "id": "aa555555-5555-4555-8555-555555555502",
+        "type": "openWeatherMap",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "OpenWeatherMap",
+          "parameters": {
+            "credentialId": "",
+            "city": "Berlin",
+            "units": "metric"
+          }
+        }
+      },
+      {
+        "id": "aa555555-5555-4555-8555-555555555503",
+        "type": "code",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Format Message",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const w = item.json.weather || {};\n  const desc = (w.weather && w.weather[0] && w.weather[0].description) || 'n/a';\n  const temp = (w.main && w.main.temp) ?? '?';\n  const city = item.json.weatherCity || 'unknown';\n  return { json: { message: `Weather in ${city}: ${desc}, ${temp}\u00b0C` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "aa555555-5555-4555-8555-555555555504",
+        "type": "slackWebhook",
+        "position": {
+          "x": 800,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack Webhook",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa555555-5555-4555-8555-5555555555c1",
+        "source": "aa555555-5555-4555-8555-555555555501",
+        "target": "aa555555-5555-4555-8555-555555555502"
+      },
+      {
+        "id": "aa555555-5555-4555-8555-5555555555c2",
+        "source": "aa555555-5555-4555-8555-555555555502",
+        "target": "aa555555-5555-4555-8555-555555555503"
+      },
+      {
+        "id": "aa555555-5555-4555-8555-5555555555c3",
+        "source": "aa555555-5555-4555-8555-555555555503",
+        "target": "aa555555-5555-4555-8555-555555555504"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,76 @@
+{
+  "id": "itops-incident-github",
+  "name": "IT Ops: Incident \u2192 GitHub Issue",
+  "description": "POST /api/webhook/itops-github-incident opens a tracking issue. Body: title, body. Needs githubApi. Inspired by incident ticket IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "githubApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Incident \u2192 GitHub Issue",
+    "nodes": [
+      {
+        "id": "e1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-github-incident",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Issue",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"body\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000007-0001-4000-8000-000000000003",
+        "type": "github",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "YOUR_ORG",
+            "repo": "incidents",
+            "title": "{{ $json.title }}",
+            "body": "{{ $json.body }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000007-c1",
+        "source": "e1000007-0001-4000-8000-000000000001",
+        "target": "e1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000007-c2",
+        "source": "e1000007-0001-4000-8000-000000000002",
+        "target": "e1000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

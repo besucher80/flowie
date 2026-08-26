@@ -1,0 +1,18 @@
+workflow: templates/itops-multi-host-health.json
+cases:
+  - id: reports-failures
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts:
+      - match: { method: GET, urlContains: status/500 }
+        response: { status: 500, json: { error: true } }
+      - match: { method: GET, urlContains: status/200 }
+        response: { status: 200, json: { ok: true } }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Host health failures" }

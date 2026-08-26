@@ -1,0 +1,11 @@
+workflow: templates/docs-text-split-chunks.json
+cases:
+  - id: chunks
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    expect:
+      status: success
+      node: log chunks
+      outputContains:
+        json: { _log: "Chunks ready" }

@@ -1,0 +1,74 @@
+{
+  "id": "mkt-webinar-reminder-sendgrid",
+  "name": "Marketing: Webinar Reminder \u2192 SendGrid",
+  "description": "POST /api/webhook/mkt-webinar-reminder emails a reminder. Body: to, title, when. Needs sendGridApi. Inspired by event / webinar marketing templates on n8n.io/workflows/categories/marketing/.",
+  "category": "marketing",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Webinar Reminder \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "f4000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-webinar-reminder",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"Reminder: {{ $json.body.title }}\",\"text\":\"Your webinar {{ $json.body.title }} starts at {{ $json.body.when }}.\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000001-0001-4000-8000-000000000003",
+        "type": "sendGrid",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "events@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000001-c1",
+        "source": "f4000001-0001-4000-8000-000000000001",
+        "target": "f4000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000001-c2",
+        "source": "f4000001-0001-4000-8000-000000000002",
+        "target": "f4000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

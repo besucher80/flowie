@@ -1,0 +1,73 @@
+{
+  "id": "support-sheets-log",
+  "name": "Support: Ticket \u2192 Sheets Log",
+  "description": "POST /api/webhook/support-sheets appends subject/email to a sheet. Body: subject, email. Needs googleApi. Inspired by ticket log / spreadsheet support templates.",
+  "category": "support",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Support: Ticket \u2192 Sheets Log",
+    "nodes": [
+      {
+        "id": "h1000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-sheets",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Row",
+          "parameters": {
+            "values": "{\"valuesJson\":\"[[\\\"{{ $json.body.subject }}\\\",\\\"{{ $json.body.email }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000009-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Tickets!A:B",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000009-c1",
+        "source": "h1000009-0001-4000-8000-000000000001",
+        "target": "h1000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000009-c2",
+        "source": "h1000009-0001-4000-8000-000000000002",
+        "target": "h1000009-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,27 @@
+workflow: templates/support-channel-switch.json
+cases:
+  - id: email
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/email.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Email:" }
+
+  - id: chat
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/chat.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Chat:" }

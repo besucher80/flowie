@@ -1,0 +1,117 @@
+{
+  "id": "sales-followup-due-date",
+  "name": "Sales: Schedule Follow-up Due Date",
+  "description": "POST /api/webhook/sales-followup-due adds 3 days and emails a reminder stub. Body: to, name. Needs smtp. Inspired by follow-up / sequence sales templates.",
+  "category": "sales",
+  "credentials": [
+    "smtp"
+  ],
+  "workflow": {
+    "name": "Sales: Schedule Follow-up Due Date",
+    "nodes": [
+      {
+        "id": "d4000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-followup-due",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Prospect",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"name\":\"{{ $json.body.name }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000003-0001-4000-8000-000000000003",
+        "type": "dateTime",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Due +3d",
+          "parameters": {
+            "action": "add",
+            "inputField": "",
+            "outputField": "dueDate",
+            "format": "YYYY-MM-DD",
+            "amount": 3,
+            "unit": "days"
+          }
+        }
+      },
+      {
+        "id": "d4000003-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.to }}\",\"subject\":\"Follow-up due {{ $json.dueDate }}\",\"text\":\"Hi {{ $json.name }}, reminder scheduled for {{ $json.dueDate }}.\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000003-0001-4000-8000-000000000005",
+        "type": "sendEmail",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "SMTP",
+          "parameters": {
+            "credentialId": "",
+            "from": "sales@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000003-c1",
+        "source": "d4000003-0001-4000-8000-000000000001",
+        "target": "d4000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000003-c2",
+        "source": "d4000003-0001-4000-8000-000000000002",
+        "target": "d4000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000003-c3",
+        "source": "d4000003-0001-4000-8000-000000000003",
+        "target": "d4000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d4000003-c4",
+        "source": "d4000003-0001-4000-8000-000000000004",
+        "target": "d4000003-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

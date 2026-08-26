@@ -1,0 +1,71 @@
+{
+  "id": "sales-postgres-lead-insert",
+  "name": "Sales: Lead \u2192 Postgres Insert",
+  "description": "POST /api/webhook/sales-pg-lead inserts into leads (adjust SQL). Body: email, company. Needs postgres credential. Inspired by MySQL/Postgres CRM sync templates.",
+  "category": "sales",
+  "credentials": [
+    "postgres"
+  ],
+  "workflow": {
+    "name": "Sales: Lead \u2192 Postgres Insert",
+    "nodes": [
+      {
+        "id": "d2000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-pg-lead",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"company\":\"{{ $json.body.company }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000006-0001-4000-8000-000000000003",
+        "type": "postgres",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Postgres",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO leads (email, company) VALUES ('{{ $json.email }}', '{{ $json.company }}') RETURNING *"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000006-c1",
+        "source": "d2000006-0001-4000-8000-000000000001",
+        "target": "d2000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000006-c2",
+        "source": "d2000006-0001-4000-8000-000000000002",
+        "target": "d2000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,153 @@
+{
+  "id": "support-channel-switch",
+  "name": "Support: Channel \u2192 Route",
+  "description": "POST /api/webhook/support-channel routes by channel (email|chat|phone). Body: subject, channel. Inspired by omnichannel routing support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Channel \u2192 Route",
+    "nodes": [
+      {
+        "id": "h4000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-channel",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"subject\":\"{{ $json.body.subject }}\",\"channel\":\"{{ $json.body.channel }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Channel",
+          "parameters": {
+            "field": "channel",
+            "rules": "[{\"value\":\"email\",\"output\":\"0\"},{\"value\":\"chat\",\"output\":\"1\"},{\"value\":\"phone\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 40
+        },
+        "data": {
+          "label": "Email Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Email: {{ $json.subject }}"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000005",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Chat Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "Chat: {{ $json.subject }}"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000006",
+        "type": "telegram",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "Phone Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "Phone: {{ $json.subject }}"
+          }
+        }
+      },
+      {
+        "id": "h4000009-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown",
+          "parameters": {
+            "message": "Unknown channel {{ $json.channel }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000009-c1",
+        "source": "h4000009-0001-4000-8000-000000000001",
+        "target": "h4000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000009-c2",
+        "source": "h4000009-0001-4000-8000-000000000002",
+        "target": "h4000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h4000009-c3",
+        "source": "h4000009-0001-4000-8000-000000000003",
+        "target": "h4000009-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "h4000009-c4",
+        "source": "h4000009-0001-4000-8000-000000000003",
+        "target": "h4000009-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "h4000009-c5",
+        "source": "h4000009-0001-4000-8000-000000000003",
+        "target": "h4000009-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "h4000009-c6",
+        "source": "h4000009-0001-4000-8000-000000000003",
+        "target": "h4000009-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

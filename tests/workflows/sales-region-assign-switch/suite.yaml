@@ -1,0 +1,26 @@
+workflow: templates/sales-region-assign-switch.json
+cases:
+  - id: emea-slack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/emea.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Assign EMEA rep" }
+
+  - id: unknown-region
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/unknown.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Unknown Region"
+      outputContains:
+        json:
+          region: latam

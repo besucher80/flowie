@@ -1,0 +1,24 @@
+workflow: templates/itops-ai-triage-slack.json
+cases:
+  - id: triage
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/symptoms.json
+    credentials:
+      test-openai:
+        type: openaiApi
+        data: { accessToken: "sk-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.openai.com }
+        response:
+          status: 200
+          json:
+            choices:
+              - message: { content: "Severity: warning\n1. Check logs\n2. Restart pod\n3. Page on-call" }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "AI triage:" }

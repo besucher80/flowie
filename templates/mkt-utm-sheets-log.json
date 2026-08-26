@@ -1,0 +1,73 @@
+{
+  "id": "mkt-utm-sheets-log",
+  "name": "Marketing: UTM Event \u2192 Google Sheets",
+  "description": "POST /api/webhook/mkt-utm appends campaign/source/medium. Body: campaign, source, medium. Needs googleApi. Inspired by analytics sync marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Marketing: UTM Event \u2192 Google Sheets",
+    "nodes": [
+      {
+        "id": "f1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-utm",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Row",
+          "parameters": {
+            "values": "{\"valuesJson\":\"[[\\\"{{ $json.body.campaign }}\\\",\\\"{{ $json.body.source }}\\\",\\\"{{ $json.body.medium }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000007-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "UTM!A:C",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000007-c1",
+        "source": "f1000007-0001-4000-8000-000000000001",
+        "target": "f1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000007-c2",
+        "source": "f1000007-0001-4000-8000-000000000002",
+        "target": "f1000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "mkt-jira-campaign-task",
+  "name": "Marketing: Campaign Task \u2192 Jira",
+  "description": "POST /api/webhook/mkt-jira-task creates a marketing Task. Body: summary. Needs jiraApi. Inspired by campaign ops / handoff marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "jiraApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Campaign Task \u2192 Jira",
+    "nodes": [
+      {
+        "id": "f4000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-jira-task",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Task",
+          "parameters": {
+            "values": "{\"message\":\"MKT: {{ $json.body.summary }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000007-0001-4000-8000-000000000003",
+        "type": "jira",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Jira",
+          "parameters": {
+            "credentialId": "",
+            "siteUrl": "https://your-domain.atlassian.net",
+            "projectKey": "MKT",
+            "summary": "{{ $json.message }}",
+            "issueType": "Task"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000007-c1",
+        "source": "f4000007-0001-4000-8000-000000000001",
+        "target": "f4000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000007-c2",
+        "source": "f4000007-0001-4000-8000-000000000002",
+        "target": "f4000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

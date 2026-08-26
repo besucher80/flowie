@@ -1,0 +1,90 @@
+{
+  "id": "support-json-schema-ticket",
+  "name": "Support: Validate Ticket \u2192 Schema \u2192 Slack",
+  "description": "POST /api/webhook/support-schema validates body subject+email against JSON Schema then Slack. Body: subject, email. Inspired by intake validation support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Validate Ticket \u2192 Schema \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h4000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-schema",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h4000002-0001-4000-8000-000000000002",
+        "type": "jsonSchema",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Validate",
+          "parameters": {
+            "schemaJson": "{\"type\":\"object\",\"required\":[\"subject\",\"email\"],\"properties\":{\"subject\":{\"type\":\"string\"},\"email\":{\"type\":\"string\"}}}",
+            "dataPath": "body",
+            "failOnInvalid": true
+          }
+        }
+      },
+      {
+        "id": "h4000002-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Ticket OK: {{ $json.body.subject }} / {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000002-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000002-c1",
+        "source": "h4000002-0001-4000-8000-000000000001",
+        "target": "h4000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000002-c2",
+        "source": "h4000002-0001-4000-8000-000000000002",
+        "target": "h4000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h4000002-c3",
+        "source": "h4000002-0001-4000-8000-000000000003",
+        "target": "h4000002-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

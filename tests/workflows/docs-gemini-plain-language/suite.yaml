@@ -1,0 +1,26 @@
+workflow: templates/docs-gemini-plain-language.json
+cases:
+  - id: rewrite
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/text.json
+    credentials:
+      test-gemini:
+        type: geminiApi
+        data: { accessToken: "test-key" }
+    intercepts:
+      - match: { method: POST, urlContains: generativelanguage.googleapis.com }
+        response:
+          status: 200
+          json:
+            candidates:
+              - content:
+                  parts:
+                    - text: "You can ask for unpaid leave after your manager says yes."
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Plain language:" }

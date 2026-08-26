@@ -1,0 +1,124 @@
+{
+  "id": "sales-pipeline-aggregate-report",
+  "name": "Sales: Aggregate Open Deals Report",
+  "description": "Manual: set open deals[], split, aggregate, Slack summary. Inspired by pipeline reporting sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Aggregate Open Deals Report",
+    "nodes": [
+      {
+        "id": "d4000005-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d4000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Deals",
+          "parameters": {
+            "values": "{\"deals\":[{\"name\":\"Acme\",\"amount\":10},{\"name\":\"Beta\",\"amount\":25},{\"name\":\"Gamma\",\"amount\":5}]}"
+          }
+        }
+      },
+      {
+        "id": "d4000005-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "deals",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "d4000005-0001-4000-8000-000000000004",
+        "type": "aggregate",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "openDeals"
+          }
+        }
+      },
+      {
+        "id": "d4000005-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Summary",
+          "parameters": {
+            "values": "{\"message\":\"Open deals report ready (see openDeals array)\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000005-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 1060,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000005-c1",
+        "source": "d4000005-0001-4000-8000-000000000001",
+        "target": "d4000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000005-c2",
+        "source": "d4000005-0001-4000-8000-000000000002",
+        "target": "d4000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000005-c3",
+        "source": "d4000005-0001-4000-8000-000000000003",
+        "target": "d4000005-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d4000005-c4",
+        "source": "d4000005-0001-4000-8000-000000000004",
+        "target": "d4000005-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "d4000005-c5",
+        "source": "d4000005-0001-4000-8000-000000000005",
+        "target": "d4000005-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

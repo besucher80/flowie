@@ -1,0 +1,95 @@
+{
+  "id": "mkt-http-tracking-forward",
+  "name": "Marketing: Tracking Event \u2192 Forward API + ACK",
+  "description": "POST /api/webhook/mkt-track forwards the event to httpbin (replace with analytics API) and ACKs. Body: any JSON. Inspired by tracking / analytics relay marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Tracking Event \u2192 Forward API + ACK",
+    "nodes": [
+      {
+        "id": "f3000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-track",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"event\":\"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000009-0001-4000-8000-000000000003",
+        "type": "httpRequest",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Forward",
+          "parameters": {
+            "method": "POST",
+            "url": "https://httpbin.org/post",
+            "jsonBody": "{\"event\":\"{{ $json.event }}\"}",
+            "headersJson": "{\"Content-Type\":\"application/json\"}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "f3000009-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"forwarded\":true}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000009-c1",
+        "source": "f3000009-0001-4000-8000-000000000001",
+        "target": "f3000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000009-c2",
+        "source": "f3000009-0001-4000-8000-000000000002",
+        "target": "f3000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f3000009-c3",
+        "source": "f3000009-0001-4000-8000-000000000003",
+        "target": "f3000009-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,13 @@
+workflow: templates/itops-dedupe-alerts.json
+cases:
+  - id: unique-fingerprints
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Log Unique"
+      outputContains:
+        json:
+          fingerprint: api-5xx

@@ -1,0 +1,76 @@
+{
+  "id": "mkt-github-content-issue",
+  "name": "Marketing: Content Brief \u2192 GitHub Issue",
+  "description": "POST /api/webhook/mkt-github-content opens a tracking issue. Body: title, body. Needs githubApi. Inspired by content ops marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "githubApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Content Brief \u2192 GitHub Issue",
+    "nodes": [
+      {
+        "id": "f3000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-github-content",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Issue",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"body\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000004-0001-4000-8000-000000000003",
+        "type": "github",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "YOUR_ORG",
+            "repo": "marketing",
+            "title": "{{ $json.title }}",
+            "body": "{{ $json.body }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000004-c1",
+        "source": "f3000004-0001-4000-8000-000000000001",
+        "target": "f3000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000004-c2",
+        "source": "f3000004-0001-4000-8000-000000000002",
+        "target": "f3000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

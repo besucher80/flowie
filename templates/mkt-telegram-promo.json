@@ -1,0 +1,72 @@
+{
+  "id": "mkt-telegram-promo",
+  "name": "Marketing: Promo Blast \u2192 Telegram",
+  "description": "POST /api/webhook/mkt-telegram posts a promo to a channel. Body: text. Needs telegramApi. Inspired by social / messaging campaign marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Promo Blast \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "f1000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-telegram",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Promo",
+          "parameters": {
+            "values": "{\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000010-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000010-c1",
+        "source": "f1000010-0001-4000-8000-000000000001",
+        "target": "f1000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000010-c2",
+        "source": "f1000010-0001-4000-8000-000000000002",
+        "target": "f1000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

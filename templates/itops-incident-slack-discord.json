@@ -1,0 +1,89 @@
+{
+  "id": "itops-incident-slack-discord",
+  "name": "IT Ops: Incident \u2192 Slack + Discord",
+  "description": "POST /api/webhook/itops-incident fans out an incident alert. Body: service, summary. Inspired by incident-response templates on n8n.io/workflows/categories/it-ops/.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Incident \u2192 Slack + Discord",
+    "nodes": [
+      {
+        "id": "e1000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 200
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-incident",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 200
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"message\":\"INCIDENT {{ $json.body.service }}: {{ $json.body.summary }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000001-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 100
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "e1000001-0001-4000-8000-000000000004",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 300
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000001-c1",
+        "source": "e1000001-0001-4000-8000-000000000001",
+        "target": "e1000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000001-c2",
+        "source": "e1000001-0001-4000-8000-000000000002",
+        "target": "e1000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e1000001-c3",
+        "source": "e1000001-0001-4000-8000-000000000002",
+        "target": "e1000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

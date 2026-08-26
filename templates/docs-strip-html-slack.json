@@ -1,0 +1,90 @@
+{
+  "id": "docs-strip-html-slack",
+  "name": "Document Ops: Strip HTML \u2192 Plain Text \u2192 Slack",
+  "description": "POST /api/webhook/docs-strip-html strips tags from HTML and notifies Slack. Body: html. Inspired by document cleanup / paste-sanitize templates on n8n.io/workflows/categories/document-ops/.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Strip HTML \u2192 Plain Text \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g2000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-strip-html",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "HTML",
+          "parameters": {
+            "values": "{\"html\":\"{{ $json.body.html }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000001-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Strip",
+          "parameters": {
+            "action": "stripTags",
+            "inputField": "html",
+            "outputField": "text"
+          }
+        }
+      },
+      {
+        "id": "g2000001-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Plain text: {{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000001-c1",
+        "source": "g2000001-0001-4000-8000-000000000001",
+        "target": "g2000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000001-c2",
+        "source": "g2000001-0001-4000-8000-000000000002",
+        "target": "g2000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000001-c3",
+        "source": "g2000001-0001-4000-8000-000000000003",
+        "target": "g2000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

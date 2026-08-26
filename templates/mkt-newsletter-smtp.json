@@ -1,0 +1,74 @@
+{
+  "id": "mkt-newsletter-smtp",
+  "name": "Marketing: Newsletter Blast \u2192 SMTP",
+  "description": "POST /api/webhook/mkt-newsletter emails one recipient (loop externally or extend with splitOut). Body: to, subject, body. Needs smtp. Inspired by email campaign marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "smtp"
+  ],
+  "workflow": {
+    "name": "Marketing: Newsletter Blast \u2192 SMTP",
+    "nodes": [
+      {
+        "id": "f1000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-newsletter",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"{{ $json.body.subject }}\",\"text\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000002-0001-4000-8000-000000000003",
+        "type": "sendEmail",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SMTP",
+          "parameters": {
+            "credentialId": "",
+            "from": "news@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000002-c1",
+        "source": "f1000002-0001-4000-8000-000000000001",
+        "target": "f1000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000002-c2",
+        "source": "f1000002-0001-4000-8000-000000000002",
+        "target": "f1000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

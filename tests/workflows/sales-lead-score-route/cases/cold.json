@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "email": "cold@example.com", "tier": "cold" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-score" }
+    }
+  }
+]

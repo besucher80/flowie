@@ -1,0 +1,111 @@
+{
+  "id": "mkt-referral-code-score",
+  "name": "Marketing: Referral Count \u2192 Tier Route",
+  "description": "POST /api/webhook/mkt-referral scores referrals (count>=3 = vip). Body: email, referrals. Inspired by referral / loyalty marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Referral Count \u2192 Tier Route",
+    "nodes": [
+      {
+        "id": "f4000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-referral",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000009-0001-4000-8000-000000000002",
+        "type": "code",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Score",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const b = item.json.body || item.json;\n  const referrals = Number(b.referrals) || 0;\n  const tier = referrals >= 3 ? 'vip' : 'standard';\n  return { json: { email: b.email, referrals, tier, message: `${tier} referrer ${b.email} (${referrals})` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "f4000009-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "VIP?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "vip"
+          }
+        }
+      },
+      {
+        "id": "f4000009-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 80
+        },
+        "data": {
+          "label": "VIP Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f4000009-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 280
+        },
+        "data": {
+          "label": "Standard Log",
+          "parameters": {
+            "message": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000009-c1",
+        "source": "f4000009-0001-4000-8000-000000000001",
+        "target": "f4000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000009-c2",
+        "source": "f4000009-0001-4000-8000-000000000002",
+        "target": "f4000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f4000009-c3",
+        "source": "f4000009-0001-4000-8000-000000000003",
+        "target": "f4000009-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "f4000009-c4",
+        "source": "f4000009-0001-4000-8000-000000000003",
+        "target": "f4000009-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

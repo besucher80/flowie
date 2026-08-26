@@ -1,0 +1,93 @@
+{
+  "id": "sales-lead-hubspot-slack",
+  "name": "Sales: Lead Form \u2192 HubSpot + Slack",
+  "description": "POST /api/webhook/sales-lead creates a HubSpot contact and pings Slack. Body: email, firstname, lastname. Needs hubspotApi + Slack webhook URL.",
+  "category": "sales",
+  "credentials": [
+    "hubspotApi"
+  ],
+  "workflow": {
+    "name": "Sales: Lead Form \u2192 HubSpot + Slack",
+    "nodes": [
+      {
+        "id": "d1000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-lead",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Normalize Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"firstname\":\"{{ $json.body.firstname }}\",\"lastname\":\"{{ $json.body.lastname }}\",\"message\":\"New sales lead: {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000001-0001-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "HubSpot Contact",
+          "parameters": {
+            "credentialId": "",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      },
+      {
+        "id": "d1000001-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack Notify",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000001-c1",
+        "source": "d1000001-0001-4000-8000-000000000001",
+        "target": "d1000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000001-c2",
+        "source": "d1000001-0001-4000-8000-000000000002",
+        "target": "d1000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000001-c3",
+        "source": "d1000001-0001-4000-8000-000000000002",
+        "target": "d1000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

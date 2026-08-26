@@ -1,0 +1,27 @@
+workflow: templates/cron-discord-ping.json
+cases:
+  - id: happy-path
+    trigger:
+      nodeId: cronTrigger
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: discordWebhook
+      outputContains: { json: { discordOk: true } }
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "n8n-rebuild status: OK" }
+
+  - id: discord-500
+    trigger:
+      nodeId: cronTrigger
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 500, text: "upstream error" }
+    expect:
+      status: error
+      errorContains: "Discord webhook failed (500)"

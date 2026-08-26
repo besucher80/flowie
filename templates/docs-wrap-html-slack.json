@@ -1,0 +1,90 @@
+{
+  "id": "docs-wrap-html-slack",
+  "name": "Document Ops: Wrap Fragment \u2192 HTML Doc \u2192 Slack",
+  "description": "POST /api/webhook/docs-wrap-html wraps a fragment in a full HTML document and notifies Slack. Body: html. Inspired by HTML packaging / export document templates on n8n.io/workflows/categories/document-ops/.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Wrap Fragment \u2192 HTML Doc \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g4000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-wrap-html",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Fragment",
+          "parameters": {
+            "values": "{\"html\":\"{{ $json.body.html }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000001-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Wrap",
+          "parameters": {
+            "action": "wrapHtml",
+            "inputField": "html",
+            "outputField": "document"
+          }
+        }
+      },
+      {
+        "id": "g4000001-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "HTML doc ready ({{ $json.document }})"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000001-c1",
+        "source": "g4000001-0001-4000-8000-000000000001",
+        "target": "g4000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000001-c2",
+        "source": "g4000001-0001-4000-8000-000000000002",
+        "target": "g4000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g4000001-c3",
+        "source": "g4000001-0001-4000-8000-000000000003",
+        "target": "g4000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

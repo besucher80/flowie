@@ -1,0 +1,90 @@
+{
+  "id": "sales-deal-won-notify",
+  "name": "Sales: Deal Won \u2192 Slack + Discord",
+  "description": "POST /api/webhook/sales-deal-won fans out a win announcement. Body: dealName, amount. Set both webhook URLs.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Deal Won \u2192 Slack + Discord",
+    "nodes": [
+      {
+        "id": "d1000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 200
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-deal-won",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 200
+        },
+        "data": {
+          "label": "Win Message",
+          "parameters": {
+            "values": "{\"message\":\"Deal won: {{ $json.body.dealName }} \u2014 {{ $json.body.amount }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000004-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 100
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d1000004-0001-4000-8000-000000000004",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 300
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.message }}",
+            "username": "Sales Bot"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000004-c1",
+        "source": "d1000004-0001-4000-8000-000000000001",
+        "target": "d1000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000004-c2",
+        "source": "d1000004-0001-4000-8000-000000000002",
+        "target": "d1000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000004-c3",
+        "source": "d1000004-0001-4000-8000-000000000002",
+        "target": "d1000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

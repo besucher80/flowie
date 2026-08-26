@@ -1,0 +1,116 @@
+{
+  "id": "sales-gemini-outreach-draft",
+  "name": "Sales: Gemini Outreach Draft \u2192 SendGrid",
+  "description": "POST /api/webhook/sales-gemini-outreach drafts a cold email with Gemini and sends via SendGrid. Body: to, company, product. Needs geminiApi + sendGridApi. Inspired by AI outreach / email sequence sales templates.",
+  "category": "sales",
+  "credentials": [
+    "geminiApi",
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Sales: Gemini Outreach Draft \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "d3000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-gemini-outreach",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Context",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"company\":\"{{ $json.body.company }}\",\"product\":\"{{ $json.body.product }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000010-0001-4000-8000-000000000003",
+        "type": "geminiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Draft",
+          "parameters": {
+            "credentialId": "test-gemini",
+            "model": "gemini-2.0-flash",
+            "systemPrompt": "Write a short professional B2B outreach email. Reply with subject on line 1 as Subject: ..., then blank line, then body only.",
+            "userMessage": "Prospect company: {{ $json.company }}. Product: {{ $json.product }}."
+          }
+        }
+      },
+      {
+        "id": "d3000010-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.to }}\",\"subject\":\"Intro: {{ $json.product }} for {{ $json.company }}\",\"text\":\"{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000010-0001-4000-8000-000000000005",
+        "type": "sendGrid",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "sales@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000010-c1",
+        "source": "d3000010-0001-4000-8000-000000000001",
+        "target": "d3000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000010-c2",
+        "source": "d3000010-0001-4000-8000-000000000002",
+        "target": "d3000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000010-c3",
+        "source": "d3000010-0001-4000-8000-000000000003",
+        "target": "d3000010-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d3000010-c4",
+        "source": "d3000010-0001-4000-8000-000000000004",
+        "target": "d3000010-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

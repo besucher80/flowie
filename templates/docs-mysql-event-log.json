@@ -1,0 +1,71 @@
+{
+  "id": "docs-mysql-event-log",
+  "name": "Document Ops: Doc Event \u2192 MySQL Log",
+  "description": "POST /api/webhook/docs-mysql-event inserts a document event. Body: title, event. Needs mysql. Inspired by analytics / event logging document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "mysql"
+  ],
+  "workflow": {
+    "name": "Document Ops: Doc Event \u2192 MySQL Log",
+    "nodes": [
+      {
+        "id": "g4000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-mysql-event",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"event\":\"{{ $json.body.event }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000002-0001-4000-8000-000000000003",
+        "type": "mysql",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO doc_events (title, event) VALUES ('{{ $json.title }}', '{{ $json.event }}')"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000002-c1",
+        "source": "g4000002-0001-4000-8000-000000000001",
+        "target": "g4000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000002-c2",
+        "source": "g4000002-0001-4000-8000-000000000002",
+        "target": "g4000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

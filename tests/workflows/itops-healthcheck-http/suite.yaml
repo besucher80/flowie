@@ -1,0 +1,30 @@
+workflow: templates/itops-healthcheck-http.json
+cases:
+  - id: healthy
+    trigger:
+      nodeId: cron
+      itemsFile: cases/tick.json
+    intercepts:
+      - match: { method: GET, urlContains: httpbin.org }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: "OK Log"
+      outputContains:
+        json:
+          statusCode: "200"
+
+  - id: unhealthy
+    trigger:
+      nodeId: cron
+      itemsFile: cases/tick.json
+    intercepts:
+      - match: { method: GET, urlContains: httpbin.org }
+        response: { status: 500, json: { error: true } }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Healthcheck FAILED" }

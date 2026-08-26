@@ -1,0 +1,15 @@
+workflow: templates/other-http-get-log.json
+cases:
+  - id: get
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/url.json
+    intercepts:
+      - match: { method: GET, urlContains: example.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: Log
+      outputContains:
+        json:
+          statusCode: 200

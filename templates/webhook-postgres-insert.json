@@ -1,0 +1,90 @@
+{
+  "id": "webhook-postgres-insert",
+  "name": "Webhook \u2192 Postgres Insert",
+  "description": "POST /api/webhook/notify-postgres runs an INSERT. Create a postgres credential; adjust table/SQL to your schema.",
+  "category": "notify",
+  "credentials": [
+    "postgres"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 Postgres Insert",
+    "nodes": [
+      {
+        "id": "aa777777-7777-4777-8777-777777777701",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "notify-postgres",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "aa777777-7777-4777-8777-777777777702",
+        "type": "set",
+        "position": {
+          "x": 340,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"payload\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "aa777777-7777-4777-8777-777777777703",
+        "type": "postgres",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "data": {
+          "label": "Postgres",
+          "parameters": {
+            "credentialId": "",
+            "query": "SELECT '{{ $json.payload }}'::text AS stored_payload, now() AS received_at"
+          }
+        }
+      },
+      {
+        "id": "aa777777-7777-4777-8777-777777777704",
+        "type": "logOutput",
+        "position": {
+          "x": 840,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Log Output: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa777777-7777-4777-8777-7777777777c1",
+        "source": "aa777777-7777-4777-8777-777777777701",
+        "target": "aa777777-7777-4777-8777-777777777702"
+      },
+      {
+        "id": "aa777777-7777-4777-8777-7777777777c2",
+        "source": "aa777777-7777-4777-8777-777777777702",
+        "target": "aa777777-7777-4777-8777-777777777703"
+      },
+      {
+        "id": "aa777777-7777-4777-8777-7777777777c3",
+        "source": "aa777777-7777-4777-8777-777777777703",
+        "target": "aa777777-7777-4777-8777-777777777704"
+      }
+    ],
+    "settings": {}
+  }
+}

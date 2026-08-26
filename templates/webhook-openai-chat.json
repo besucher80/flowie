@@ -1,0 +1,94 @@
+{
+  "id": "webhook-openai-chat",
+  "name": "Webhook \u2192 OpenAI \u2192 Respond",
+  "description": "POST /api/webhook/ai-chat with JSON {\"message\":\"\u2026\"}. Needs openaiApi credential.",
+  "category": "ai",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 OpenAI \u2192 Respond",
+    "nodes": [
+      {
+        "id": "d1000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ai-chat",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body.message }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000003-0000-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "OpenAI Chat",
+          "parameters": {
+            "credentialId": "",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "Answer briefly and helpfully.",
+            "userMessage": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d1000004-0000-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 760,
+          "y": 160
+        },
+        "data": {
+          "label": "Respond to Webhook",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"reply\": \"{{ $json.reply }}\"}",
+            "responseHeaders": "{}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000005-0000-4000-8000-000000000005",
+        "source": "d1000001-0000-4000-8000-000000000001",
+        "target": "d1000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000006-0000-4000-8000-000000000006",
+        "source": "d1000002-0000-4000-8000-000000000002",
+        "target": "d1000003-0000-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000007-0000-4000-8000-000000000007",
+        "source": "d1000003-0000-4000-8000-000000000003",
+        "target": "d1000004-0000-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,12 @@
+workflow: templates/error-path-demo.json
+cases:
+  - id: continues-on-error
+    trigger:
+      nodeId: manualTrigger
+      itemsFile: cases/happy-path.json
+    expect:
+      status: success
+      node: "Log (error path)"
+      outputContains:
+        json:
+          _error: "Intentional demo failure"

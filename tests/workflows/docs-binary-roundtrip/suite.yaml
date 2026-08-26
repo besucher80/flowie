@@ -1,0 +1,11 @@
+workflow: templates/docs-binary-roundtrip.json
+cases:
+  - id: roundtrip
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    expect:
+      status: success
+      node: log
+      outputContains:
+        json: { _log: "Extracted: Hello document ops" }

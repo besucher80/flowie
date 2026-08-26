@@ -1,0 +1,112 @@
+{
+  "id": "support-sla-deadline",
+  "name": "Support: SLA Deadline (+4h) \u2192 Slack",
+  "description": "POST /api/webhook/support-sla adds 4 hours as SLA deadline and notifies Slack. Body: ticket. Inspired by SLA / response-time support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: SLA Deadline (+4h) \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h1000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-sla",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"ticket\":\"{{ $json.body.ticket }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000008-0001-4000-8000-000000000003",
+        "type": "dateTime",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Deadline +4h",
+          "parameters": {
+            "action": "add",
+            "inputField": "",
+            "outputField": "deadline",
+            "format": "YYYY-MM-DD HH:mm:ss",
+            "amount": 4,
+            "unit": "hours"
+          }
+        }
+      },
+      {
+        "id": "h1000008-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"SLA for {{ $json.ticket }} due {{ $json.deadline }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000008-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000008-c1",
+        "source": "h1000008-0001-4000-8000-000000000001",
+        "target": "h1000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000008-c2",
+        "source": "h1000008-0001-4000-8000-000000000002",
+        "target": "h1000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h1000008-c3",
+        "source": "h1000008-0001-4000-8000-000000000003",
+        "target": "h1000008-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "h1000008-c4",
+        "source": "h1000008-0001-4000-8000-000000000004",
+        "target": "h1000008-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "mkt-purchase-thanks-sendgrid",
+  "name": "Marketing: Purchase \u2192 Thank-You Email",
+  "description": "POST /api/webhook/mkt-purchase-thanks sends a thank-you mail after purchase. Body: email, product. Needs sendGridApi. Inspired by post-purchase / lifecycle marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Purchase \u2192 Thank-You Email",
+    "nodes": [
+      {
+        "id": "f4000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-purchase-thanks",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.email }}\",\"subject\":\"Thanks for buying {{ $json.body.product }}\",\"text\":\"We appreciate your purchase of {{ $json.body.product }}.\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000006-0001-4000-8000-000000000003",
+        "type": "sendGrid",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "orders@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000006-c1",
+        "source": "f4000006-0001-4000-8000-000000000001",
+        "target": "f4000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000006-c2",
+        "source": "f4000006-0001-4000-8000-000000000002",
+        "target": "f4000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

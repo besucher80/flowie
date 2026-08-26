@@ -1,0 +1,73 @@
+{
+  "id": "sales-lead-twilio-sms",
+  "name": "Sales: New Lead \u2192 Twilio SMS to Rep",
+  "description": "POST /api/webhook/sales-lead-sms texts the assigned rep. Body: phone (E.164), email. Needs twilioApi.",
+  "category": "sales",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "Sales: New Lead \u2192 Twilio SMS to Rep",
+    "nodes": [
+      {
+        "id": "d1000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-lead-sms",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "SMS Payload",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.phone }}\",\"body\":\"New lead assigned: {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000006-0001-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio SMS",
+          "parameters": {
+            "credentialId": "",
+            "from": "+10000000000",
+            "to": "{{ $json.to }}",
+            "body": "{{ $json.body }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000006-c1",
+        "source": "d1000006-0001-4000-8000-000000000001",
+        "target": "d1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000006-c2",
+        "source": "d1000006-0001-4000-8000-000000000002",
+        "target": "d1000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "itops-airtable-asset",
+  "name": "IT Ops: Asset Change \u2192 Airtable",
+  "description": "POST /api/webhook/itops-asset upserts/creates an asset row then Slack-pings. Body: name, owner. Needs airtableApi. Inspired by inventory / CMDB IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "airtableApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Asset Change \u2192 Airtable",
+    "nodes": [
+      {
+        "id": "e2000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-asset",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Asset",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"owner\":\"{{ $json.body.owner }}\",\"message\":\"Asset update: {{ $json.body.name }} ({{ $json.body.owner }})\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000005-0001-4000-8000-000000000003",
+        "type": "airtable",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Airtable",
+          "parameters": {
+            "credentialId": "",
+            "baseId": "REPLACE_BASE_ID",
+            "table": "Assets",
+            "fieldsJson": "{\"Name\":\"{{ $json.name }}\",\"Owner\":\"{{ $json.owner }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000005-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000005-c1",
+        "source": "e2000005-0001-4000-8000-000000000001",
+        "target": "e2000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000005-c2",
+        "source": "e2000005-0001-4000-8000-000000000002",
+        "target": "e2000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e2000005-c3",
+        "source": "e2000005-0001-4000-8000-000000000002",
+        "target": "e2000005-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

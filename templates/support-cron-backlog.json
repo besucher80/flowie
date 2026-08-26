@@ -1,0 +1,68 @@
+{
+  "id": "support-cron-backlog",
+  "name": "Support: Daily Backlog Reminder \u2192 Slack",
+  "description": "Cron 08:30 reminds the team to clear the open ticket backlog. Inspired by queue housekeeping support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Daily Backlog Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h2000009-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "30 8 * * *"
+          }
+        }
+      },
+      {
+        "id": "h2000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Support: review open backlog older than 24h.\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000009-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000009-c1",
+        "source": "h2000009-0001-4000-8000-000000000001",
+        "target": "h2000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000009-c2",
+        "source": "h2000009-0001-4000-8000-000000000002",
+        "target": "h2000009-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

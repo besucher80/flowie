@@ -1,0 +1,135 @@
+{
+  "id": "itops-healthcheck-http",
+  "name": "IT Ops: Cron Healthcheck \u2192 Slack on Fail",
+  "description": "Every 5 minutes GETs a health URL; if statusCode != 200 \u2192 Slack. Change URL to your service. Inspired by server health monitoring IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Cron Healthcheck \u2192 Slack on Fail",
+    "nodes": [
+      {
+        "id": "e1000002-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "*/5 * * * *"
+          }
+        }
+      },
+      {
+        "id": "e1000002-0001-4000-8000-000000000002",
+        "type": "httpRequest",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Health GET",
+          "parameters": {
+            "method": "GET",
+            "url": "https://httpbin.org/status/200",
+            "jsonBody": "",
+            "headersJson": "{}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "e1000002-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Normalize",
+          "parameters": {
+            "values": "{\"statusCode\":\"{{ $json.statusCode }}\",\"message\":\"Healthcheck FAILED status={{ $json.statusCode }} url={{ $json.requestUrl }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000002-0001-4000-8000-000000000004",
+        "type": "if",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Unhealthy?",
+          "parameters": {
+            "field": "statusCode",
+            "operator": "notEquals",
+            "value": "200"
+          }
+        }
+      },
+      {
+        "id": "e1000002-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 80
+        },
+        "data": {
+          "label": "Alert Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "e1000002-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 940,
+          "y": 280
+        },
+        "data": {
+          "label": "OK Log",
+          "parameters": {
+            "message": "Health OK {{ $json.statusCode }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000002-c1",
+        "source": "e1000002-0001-4000-8000-000000000001",
+        "target": "e1000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000002-c2",
+        "source": "e1000002-0001-4000-8000-000000000002",
+        "target": "e1000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e1000002-c3",
+        "source": "e1000002-0001-4000-8000-000000000003",
+        "target": "e1000002-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e1000002-c4",
+        "source": "e1000002-0001-4000-8000-000000000004",
+        "target": "e1000002-0001-4000-8000-000000000005",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e1000002-c5",
+        "source": "e1000002-0001-4000-8000-000000000004",
+        "target": "e1000002-0001-4000-8000-000000000006",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "itops-incident-trello",
+  "name": "IT Ops: Incident \u2192 Trello Card",
+  "description": "POST /api/webhook/itops-trello creates a card on the ops board. Body: name, desc. Needs trelloApi + listId. Inspired by incident board IT Ops templates on n8n.io.",
+  "category": "it-ops",
+  "credentials": [
+    "trelloApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Incident \u2192 Trello Card",
+    "nodes": [
+      {
+        "id": "e2000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-trello",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Card",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"desc\":\"{{ $json.body.desc }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000001-0001-4000-8000-000000000003",
+        "type": "trello",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Trello",
+          "parameters": {
+            "credentialId": "",
+            "listId": "REPLACE_LIST_ID",
+            "name": "{{ $json.name }}",
+            "desc": "{{ $json.desc }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000001-c1",
+        "source": "e2000001-0001-4000-8000-000000000001",
+        "target": "e2000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000001-c2",
+        "source": "e2000001-0001-4000-8000-000000000002",
+        "target": "e2000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

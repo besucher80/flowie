@@ -1,0 +1,92 @@
+{
+  "id": "sales-quote-notion-slack",
+  "name": "Sales: Quote Stub \u2192 Notion + Slack",
+  "description": "POST /api/webhook/sales-quote creates a Notion quote page and pings Slack. Body: customer, amount. Needs notionApi. Inspired by quote-generation sales templates.",
+  "category": "sales",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Sales: Quote Stub \u2192 Notion + Slack",
+    "nodes": [
+      {
+        "id": "d2000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-quote",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Quote",
+          "parameters": {
+            "values": "{\"title\":\"Quote: {{ $json.body.customer }} \u2014 {{ $json.body.amount }}\",\"message\":\"New quote drafted for {{ $json.body.customer }} ({{ $json.body.amount }})\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000004-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      },
+      {
+        "id": "d2000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000004-c1",
+        "source": "d2000004-0001-4000-8000-000000000001",
+        "target": "d2000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000004-c2",
+        "source": "d2000004-0001-4000-8000-000000000002",
+        "target": "d2000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000004-c3",
+        "source": "d2000004-0001-4000-8000-000000000002",
+        "target": "d2000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "id": "webhook-to-slack",
+  "name": "Webhook → Slack Webhook",
+  "description": "Receives POST /api/webhook/notify-slack, shapes a message, posts to a Slack Incoming Webhook. Set webhookUrl on the Slack node.",
+  "category": "notify",
+  "credentials": [],
+  "workflow": {
+    "name": "Webhook → Slack Webhook",
+    "nodes": [
+      {
+        "id": "aa111111-1111-4111-8111-111111111101",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 160 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "notify-slack", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "aa111111-1111-4111-8111-111111111102",
+        "type": "set",
+        "position": { "x": 340, "y": 160 },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"Webhook ping: {{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "aa111111-1111-4111-8111-111111111103",
+        "type": "slackWebhook",
+        "position": { "x": 600, "y": 160 },
+        "data": {
+          "label": "Slack Webhook",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa111111-1111-4111-8111-1111111111c1",
+        "source": "aa111111-1111-4111-8111-111111111101",
+        "target": "aa111111-1111-4111-8111-111111111102"
+      },
+      {
+        "id": "aa111111-1111-4111-8111-1111111111c2",
+        "source": "aa111111-1111-4111-8111-111111111102",
+        "target": "aa111111-1111-4111-8111-111111111103"
+      }
+    ],
+    "settings": {}
+  }
+}

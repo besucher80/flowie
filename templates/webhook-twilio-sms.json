@@ -1,0 +1,73 @@
+{
+  "id": "webhook-twilio-sms",
+  "name": "Webhook \u2192 Twilio SMS",
+  "description": "POST /api/webhook/ops-twilio sends an SMS. Needs twilioApi + From/To numbers.",
+  "category": "ops",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 Twilio SMS",
+    "nodes": [
+      {
+        "id": "c7000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-twilio",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c7000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c7000003-0000-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio",
+          "parameters": {
+            "credentialId": "",
+            "from": "+15555550100",
+            "to": "+15555550101",
+            "body": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c7000004-0000-4000-8000-000000000004",
+        "source": "c7000001-0000-4000-8000-000000000001",
+        "target": "c7000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c7000005-0000-4000-8000-000000000005",
+        "source": "c7000002-0000-4000-8000-000000000002",
+        "target": "c7000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

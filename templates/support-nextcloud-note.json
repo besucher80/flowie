@@ -1,0 +1,72 @@
+{
+  "id": "support-nextcloud-note",
+  "name": "Support: Ticket Note \u2192 Nextcloud",
+  "description": "POST /api/webhook/support-nextcloud stores a ticket note. Body: name, content. Needs nextcloudApi. Inspired by case file / attachment store support templates.",
+  "category": "support",
+  "credentials": [
+    "nextcloudApi"
+  ],
+  "workflow": {
+    "name": "Support: Ticket Note \u2192 Nextcloud",
+    "nodes": [
+      {
+        "id": "h4000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-nextcloud",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h4000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "File",
+          "parameters": {
+            "values": "{\"path\":\"/support/{{ $json.body.name }}.txt\",\"message\":\"{{ $json.body.content }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000004-0001-4000-8000-000000000003",
+        "type": "nextcloud",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Nextcloud",
+          "parameters": {
+            "credentialId": "",
+            "remotePath": "{{ $json.path }}",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000004-c1",
+        "source": "h4000004-0001-4000-8000-000000000001",
+        "target": "h4000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000004-c2",
+        "source": "h4000004-0001-4000-8000-000000000002",
+        "target": "h4000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

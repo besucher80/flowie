@@ -1,0 +1,74 @@
+{
+  "id": "itops-maintenance-sendgrid",
+  "name": "IT Ops: Maintenance Window \u2192 SendGrid",
+  "description": "POST /api/webhook/itops-maintenance emails stakeholders. Body: to, window. Needs sendGridApi. Inspired by maintenance notification IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Maintenance Window \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "e2000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-maintenance",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"Scheduled maintenance\",\"text\":\"Maintenance window: {{ $json.body.window }}. Expect brief downtime.\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000002-0001-4000-8000-000000000003",
+        "type": "sendGrid",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "ops@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000002-c1",
+        "source": "e2000002-0001-4000-8000-000000000001",
+        "target": "e2000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000002-c2",
+        "source": "e2000002-0001-4000-8000-000000000002",
+        "target": "e2000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

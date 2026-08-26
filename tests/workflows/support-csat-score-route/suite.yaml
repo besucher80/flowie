@@ -1,0 +1,26 @@
+workflow: templates/support-csat-score-route.json
+cases:
+  - id: alert
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/low.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "alert CSAT" }
+
+  - id: ok
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/high.json
+    intercepts: []
+    expect:
+      status: success
+      node: "OK Log"
+      outputContains:
+        json:
+          tier: ok

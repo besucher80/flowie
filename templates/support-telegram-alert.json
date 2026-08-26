@@ -1,0 +1,72 @@
+{
+  "id": "support-telegram-alert",
+  "name": "Support: Escalation \u2192 Telegram",
+  "description": "POST /api/webhook/support-telegram posts an escalation. Body: text. Needs telegramApi. Inspired by on-call / messaging support templates.",
+  "category": "support",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "Support: Escalation \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "h2000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-telegram",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000003-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000003-c1",
+        "source": "h2000003-0001-4000-8000-000000000001",
+        "target": "h2000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000003-c2",
+        "source": "h2000003-0001-4000-8000-000000000002",
+        "target": "h2000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

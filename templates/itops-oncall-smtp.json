@@ -1,0 +1,74 @@
+{
+  "id": "itops-oncall-smtp",
+  "name": "IT Ops: Page On-Call \u2192 SMTP",
+  "description": "POST /api/webhook/itops-oncall emails on-call. Body: to, service, detail. Needs smtp. Inspired by paging / notification IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "smtp"
+  ],
+  "workflow": {
+    "name": "IT Ops: Page On-Call \u2192 SMTP",
+    "nodes": [
+      {
+        "id": "e3000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-oncall",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"PAGE: {{ $json.body.service }}\",\"text\":\"{{ $json.body.detail }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000004-0001-4000-8000-000000000003",
+        "type": "sendEmail",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SMTP",
+          "parameters": {
+            "credentialId": "",
+            "from": "ops@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000004-c1",
+        "source": "e3000004-0001-4000-8000-000000000001",
+        "target": "e3000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000004-c2",
+        "source": "e3000004-0001-4000-8000-000000000002",
+        "target": "e3000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

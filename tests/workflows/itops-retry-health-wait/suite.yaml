@@ -1,0 +1,30 @@
+workflow: templates/itops-retry-health-wait.json
+cases:
+  - id: still-bad
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/bad.json
+    intercepts:
+      - match: { method: GET, urlContains: status/500 }
+        response: { status: 500, json: { error: true } }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Still unhealthy after retry" }
+
+  - id: healthy-first
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ok.json
+    intercepts:
+      - match: { method: GET, urlContains: status/200 }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: Healthy
+      outputContains:
+        json:
+          statusCode: "200"

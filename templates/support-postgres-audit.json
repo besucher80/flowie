@@ -1,0 +1,71 @@
+{
+  "id": "support-postgres-audit",
+  "name": "Support: Ticket Event \u2192 Postgres Audit",
+  "description": "POST /api/webhook/support-audit inserts an audit row. Body: ticket, action. Needs postgres. Adjust SQL. Inspired by ticket audit trail support templates.",
+  "category": "support",
+  "credentials": [
+    "postgres"
+  ],
+  "workflow": {
+    "name": "Support: Ticket Event \u2192 Postgres Audit",
+    "nodes": [
+      {
+        "id": "h3000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-audit",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"ticket\":\"{{ $json.body.ticket }}\",\"action\":\"{{ $json.body.action }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000004-0001-4000-8000-000000000003",
+        "type": "postgres",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Postgres",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO support_audit (ticket, action) VALUES ('{{ $json.ticket }}', '{{ $json.action }}') RETURNING *"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000004-c1",
+        "source": "h3000004-0001-4000-8000-000000000001",
+        "target": "h3000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000004-c2",
+        "source": "h3000004-0001-4000-8000-000000000002",
+        "target": "h3000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

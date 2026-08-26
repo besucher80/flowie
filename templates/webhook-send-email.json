@@ -1,0 +1,60 @@
+{
+  "id": "webhook-send-email",
+  "name": "Webhook → Send Email (SMTP)",
+  "description": "POST /api/webhook/notify-email sends mail via SMTP. Create an smtp credential and set from/to + credentialId.",
+  "category": "notify",
+  "credentials": ["smtp"],
+  "workflow": {
+    "name": "Webhook → Send Email (SMTP)",
+    "nodes": [
+      {
+        "id": "aa444444-4444-4444-8444-444444444401",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 160 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "notify-email", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "aa444444-4444-4444-8444-444444444402",
+        "type": "set",
+        "position": { "x": 340, "y": 160 },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "aa444444-4444-4444-8444-444444444403",
+        "type": "sendEmail",
+        "position": { "x": 600, "y": 160 },
+        "data": {
+          "label": "Send Email",
+          "parameters": {
+            "credentialId": "",
+            "from": "noreply@example.com",
+            "to": "you@example.com",
+            "subject": "n8n-rebuild webhook mail",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa444444-4444-4444-8444-4444444444c1",
+        "source": "aa444444-4444-4444-8444-444444444401",
+        "target": "aa444444-4444-4444-8444-444444444402"
+      },
+      {
+        "id": "aa444444-4444-4444-8444-4444444444c2",
+        "source": "aa444444-4444-4444-8444-444444444402",
+        "target": "aa444444-4444-4444-8444-444444444403"
+      }
+    ],
+    "settings": {}
+  }
+}

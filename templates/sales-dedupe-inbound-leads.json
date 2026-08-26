@@ -1,0 +1,104 @@
+{
+  "id": "sales-dedupe-inbound-leads",
+  "name": "Sales: Dedupe Inbound Leads",
+  "description": "Manual demo: set duplicate emails, removeDuplicates by email, log uniques. Inspired by lead prioritization / CRM hygiene sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Dedupe Inbound Leads",
+    "nodes": [
+      {
+        "id": "d3000005-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d3000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Raw Leads",
+          "parameters": {
+            "values": "{\"leads\":[{\"email\":\"a@x.com\",\"tier\":\"hot\"},{\"email\":\"b@x.com\",\"tier\":\"cold\"},{\"email\":\"a@x.com\",\"tier\":\"hot\"}]}"
+          }
+        }
+      },
+      {
+        "id": "d3000005-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "leads",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "d3000005-0001-4000-8000-000000000004",
+        "type": "removeDuplicates",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Dedupe Email",
+          "parameters": {
+            "field": "email"
+          }
+        }
+      },
+      {
+        "id": "d3000005-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Unique",
+          "parameters": {
+            "message": "Unique lead {{ $json.email }} ({{ $json.tier }})"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000005-c1",
+        "source": "d3000005-0001-4000-8000-000000000001",
+        "target": "d3000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000005-c2",
+        "source": "d3000005-0001-4000-8000-000000000002",
+        "target": "d3000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000005-c3",
+        "source": "d3000005-0001-4000-8000-000000000003",
+        "target": "d3000005-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d3000005-c4",
+        "source": "d3000005-0001-4000-8000-000000000004",
+        "target": "d3000005-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

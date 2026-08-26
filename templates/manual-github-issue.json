@@ -1,0 +1,59 @@
+{
+  "id": "manual-github-issue",
+  "name": "Manual → GitHub Create Issue",
+  "description": "Creates a GitHub issue on demand. Set githubApi credential + owner/repo on the GitHub node.",
+  "category": "notify",
+  "credentials": ["githubApi"],
+  "workflow": {
+    "name": "Manual → GitHub Create Issue",
+    "nodes": [
+      {
+        "id": "aa666666-6666-4666-8666-666666666601",
+        "type": "manualTrigger",
+        "position": { "x": 80, "y": 160 },
+        "data": { "label": "Manual Trigger", "parameters": {} }
+      },
+      {
+        "id": "aa666666-6666-4666-8666-666666666602",
+        "type": "set",
+        "position": { "x": 340, "y": 160 },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"Opened from n8n-rebuild template\"}"
+          }
+        }
+      },
+      {
+        "id": "aa666666-6666-4666-8666-666666666603",
+        "type": "github",
+        "position": { "x": 600, "y": 160 },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "YOUR_ORG",
+            "repo": "YOUR_REPO",
+            "title": "Issue from n8n-rebuild",
+            "body": "{{ $json.message }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa666666-6666-4666-8666-6666666666c1",
+        "source": "aa666666-6666-4666-8666-666666666601",
+        "target": "aa666666-6666-4666-8666-666666666602"
+      },
+      {
+        "id": "aa666666-6666-4666-8666-6666666666c2",
+        "source": "aa666666-6666-4666-8666-666666666602",
+        "target": "aa666666-6666-4666-8666-666666666603"
+      }
+    ],
+    "settings": {}
+  }
+}

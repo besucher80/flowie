@@ -1,0 +1,84 @@
+{
+  "id": "code-transform",
+  "name": "Code Transform",
+  "description": "Runs a sandboxed JS snippet that adds processed:true to each item.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Code Transform",
+    "nodes": [
+      {
+        "id": "99999999-9999-4999-8999-999999999901",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "99999999-9999-4999-8999-999999999902",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"name\": \"Ada\", \"role\": \"engineer\"}"
+          }
+        }
+      },
+      {
+        "id": "99999999-9999-4999-8999-999999999903",
+        "type": "code",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Code",
+          "parameters": {
+            "jsCode": "return $input.map((item) => ({ json: { ...item.json, processed: true, upperName: String(item.json.name ?? '').toUpperCase() } }));"
+          }
+        }
+      },
+      {
+        "id": "99999999-9999-4999-8999-999999999904",
+        "type": "logOutput",
+        "position": {
+          "x": 800,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Log Output: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "99999999-9999-4999-8999-9999999999c1",
+        "source": "99999999-9999-4999-8999-999999999901",
+        "target": "99999999-9999-4999-8999-999999999902"
+      },
+      {
+        "id": "99999999-9999-4999-8999-9999999999c2",
+        "source": "99999999-9999-4999-8999-999999999902",
+        "target": "99999999-9999-4999-8999-999999999903"
+      },
+      {
+        "id": "99999999-9999-4999-8999-9999999999c3",
+        "source": "99999999-9999-4999-8999-999999999903",
+        "target": "99999999-9999-4999-8999-999999999904"
+      }
+    ],
+    "settings": {}
+  }
+}

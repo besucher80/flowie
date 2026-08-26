@@ -1,0 +1,111 @@
+{
+  "id": "docs-wordcount-route",
+  "name": "Document Ops: Word Count \u2192 Length Route",
+  "description": "POST /api/webhook/docs-wordcount scores length (words>=200 = long). Body: title, text. Inspired by document length / review-routing templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Word Count \u2192 Length Route",
+    "nodes": [
+      {
+        "id": "g4000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-wordcount",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000004-0001-4000-8000-000000000002",
+        "type": "code",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Score",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const b = item.json.body || item.json;\n  const text = String(b.text || '');\n  const words = text.trim() ? text.trim().split(/\\s+/).length : 0;\n  const length = words >= 200 ? 'long' : 'short';\n  return { json: { title: b.title, words, length, message: `${length} doc ${b.title} (${words} words)` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "g4000004-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Long?",
+          "parameters": {
+            "field": "length",
+            "operator": "equals",
+            "value": "long"
+          }
+        }
+      },
+      {
+        "id": "g4000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 80
+        },
+        "data": {
+          "label": "Long Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "g4000004-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 280
+        },
+        "data": {
+          "label": "Short Log",
+          "parameters": {
+            "message": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000004-c1",
+        "source": "g4000004-0001-4000-8000-000000000001",
+        "target": "g4000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000004-c2",
+        "source": "g4000004-0001-4000-8000-000000000002",
+        "target": "g4000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g4000004-c3",
+        "source": "g4000004-0001-4000-8000-000000000003",
+        "target": "g4000004-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "g4000004-c4",
+        "source": "g4000004-0001-4000-8000-000000000003",
+        "target": "g4000004-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

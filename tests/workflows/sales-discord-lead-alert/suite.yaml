@@ -1,0 +1,14 @@
+workflow: templates/sales-discord-lead-alert.json
+cases:
+  - id: discord-ping
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/lead.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "New sales lead:" }

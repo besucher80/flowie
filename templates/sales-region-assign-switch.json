@@ -1,0 +1,151 @@
+{
+  "id": "sales-region-assign-switch",
+  "name": "Sales: Region \u2192 Assign Rep (Switch)",
+  "description": "POST /api/webhook/sales-region routes by region (emea|amer|apac). Body: company, region. Inspired by lead assignment / territory sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Region \u2192 Assign Rep (Switch)",
+    "nodes": [
+      {
+        "id": "d3000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-region",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"company\":\"{{ $json.body.company }}\",\"region\":\"{{ $json.body.region }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Region",
+          "parameters": {
+            "field": "region",
+            "rules": "[{\"value\":\"emea\",\"output\":\"0\"},{\"value\":\"amer\",\"output\":\"1\"},{\"value\":\"apac\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 60
+        },
+        "data": {
+          "label": "EMEA Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Assign EMEA rep \u2192 {{ $json.company }}"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 180
+        },
+        "data": {
+          "label": "AMER Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Assign AMER rep \u2192 {{ $json.company }}"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "APAC Log",
+          "parameters": {
+            "message": "Assign APAC rep \u2192 {{ $json.company }}"
+          }
+        }
+      },
+      {
+        "id": "d3000009-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown Region",
+          "parameters": {
+            "message": "Unknown region {{ $json.region }} for {{ $json.company }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000009-c1",
+        "source": "d3000009-0001-4000-8000-000000000001",
+        "target": "d3000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000009-c2",
+        "source": "d3000009-0001-4000-8000-000000000002",
+        "target": "d3000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000009-c3",
+        "source": "d3000009-0001-4000-8000-000000000003",
+        "target": "d3000009-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "d3000009-c4",
+        "source": "d3000009-0001-4000-8000-000000000003",
+        "target": "d3000009-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "d3000009-c5",
+        "source": "d3000009-0001-4000-8000-000000000003",
+        "target": "d3000009-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "d3000009-c6",
+        "source": "d3000009-0001-4000-8000-000000000003",
+        "target": "d3000009-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

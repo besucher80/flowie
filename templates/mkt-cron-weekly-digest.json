@@ -1,0 +1,68 @@
+{
+  "id": "mkt-cron-weekly-digest",
+  "name": "Marketing: Weekly Digest Reminder \u2192 Slack",
+  "description": "Cron Monday 10:00 reminds marketing to send the weekly digest. Inspired by scheduled email / newsletter marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Weekly Digest Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f3000010-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 10 * * 1"
+          }
+        }
+      },
+      {
+        "id": "f3000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Marketing: assemble and send the weekly digest.\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000010-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000010-c1",
+        "source": "f3000010-0001-4000-8000-000000000001",
+        "target": "f3000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000010-c2",
+        "source": "f3000010-0001-4000-8000-000000000002",
+        "target": "f3000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,95 @@
+{
+  "id": "docs-md-email-sendgrid",
+  "name": "Document Ops: Markdown Doc \u2192 HTML \u2192 SendGrid",
+  "description": "POST /api/webhook/docs-md-email converts a markdown document to HTML and emails it. Body: to, subject, markdown. Needs sendGridApi. Inspired by document share / email delivery templates.",
+  "category": "document-ops",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Markdown Doc \u2192 HTML \u2192 SendGrid",
+    "nodes": [
+      {
+        "id": "g2000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-md-email",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"{{ $json.body.subject }}\",\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000002-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "g2000002-0001-4000-8000-000000000004",
+        "type": "sendGrid",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "docs@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.html }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000002-c1",
+        "source": "g2000002-0001-4000-8000-000000000001",
+        "target": "g2000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000002-c2",
+        "source": "g2000002-0001-4000-8000-000000000002",
+        "target": "g2000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000002-c3",
+        "source": "g2000002-0001-4000-8000-000000000003",
+        "target": "g2000002-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,25 @@
+workflow: templates/docs-anthropic-extract.json
+cases:
+  - id: extract
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/text.json
+    credentials:
+      test-anthropic:
+        type: anthropicApi
+        data: { accessToken: "sk-ant-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.anthropic.com }
+        response:
+          status: 200
+          json:
+            content:
+              - type: text
+                text: "Title: Leave Policy\nKeywords: leave, absence, HR, PTO, policy"
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Doc meta:" }

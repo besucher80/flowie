@@ -1,0 +1,151 @@
+{
+  "id": "mkt-segment-switch",
+  "name": "Marketing: Segment \u2192 Route Message",
+  "description": "POST /api/webhook/mkt-segment routes by segment (newsletter|webinar|promo). Body: segment, email. Inspired by audience segmentation marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Segment \u2192 Route Message",
+    "nodes": [
+      {
+        "id": "f1000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-segment",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"segment\":\"{{ $json.body.segment }}\",\"email\":\"{{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Segment",
+          "parameters": {
+            "field": "segment",
+            "rules": "[{\"value\":\"newsletter\",\"output\":\"0\"},{\"value\":\"webinar\",\"output\":\"1\"},{\"value\":\"promo\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 40
+        },
+        "data": {
+          "label": "Newsletter",
+          "parameters": {
+            "message": "Newsletter queue: {{ $json.email }}"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Webinar Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Webinar invite \u2192 {{ $json.email }}"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000006",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "Promo Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "Promo target: {{ $json.email }}"
+          }
+        }
+      },
+      {
+        "id": "f1000009-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown",
+          "parameters": {
+            "message": "Unknown segment {{ $json.segment }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000009-c1",
+        "source": "f1000009-0001-4000-8000-000000000001",
+        "target": "f1000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000009-c2",
+        "source": "f1000009-0001-4000-8000-000000000002",
+        "target": "f1000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f1000009-c3",
+        "source": "f1000009-0001-4000-8000-000000000003",
+        "target": "f1000009-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "f1000009-c4",
+        "source": "f1000009-0001-4000-8000-000000000003",
+        "target": "f1000009-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "f1000009-c5",
+        "source": "f1000009-0001-4000-8000-000000000003",
+        "target": "f1000009-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "f1000009-c6",
+        "source": "f1000009-0001-4000-8000-000000000003",
+        "target": "f1000009-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

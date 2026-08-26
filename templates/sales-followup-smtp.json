@@ -1,0 +1,74 @@
+{
+  "id": "sales-followup-smtp",
+  "name": "Sales: Follow-up Email (SMTP)",
+  "description": "POST /api/webhook/sales-followup sends a personalized follow-up mail. Body: to, name, topic. Needs smtp credential. Inspired by Gmail/Outlook follow-up sales templates.",
+  "category": "sales",
+  "credentials": [
+    "smtp"
+  ],
+  "workflow": {
+    "name": "Sales: Follow-up Email (SMTP)",
+    "nodes": [
+      {
+        "id": "d2000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-followup",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"name\":\"{{ $json.body.name }}\",\"topic\":\"{{ $json.body.topic }}\",\"subject\":\"Following up: {{ $json.body.topic }}\",\"text\":\"Hi {{ $json.body.name }},\\n\\nJust checking in about {{ $json.body.topic }}. Happy to hop on a call.\\n\\nBest\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000002-0001-4000-8000-000000000003",
+        "type": "sendEmail",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SMTP",
+          "parameters": {
+            "credentialId": "",
+            "from": "sales@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000002-c1",
+        "source": "d2000002-0001-4000-8000-000000000001",
+        "target": "d2000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000002-c2",
+        "source": "d2000002-0001-4000-8000-000000000002",
+        "target": "d2000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

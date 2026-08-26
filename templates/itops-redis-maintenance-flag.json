@@ -1,0 +1,93 @@
+{
+  "id": "itops-redis-maintenance-flag",
+  "name": "IT Ops: Set Maintenance Flag \u2192 Redis + Slack",
+  "description": "POST /api/webhook/itops-maint-flag sets Redis key itops:maintenance and notifies Slack. Body: enabled (true/false). Needs redis. Inspired by maintenance mode / feature-flag IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "IT Ops: Set Maintenance Flag \u2192 Redis + Slack",
+    "nodes": [
+      {
+        "id": "e3000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-maint-flag",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Flag",
+          "parameters": {
+            "values": "{\"key\":\"itops:maintenance\",\"value\":\"{{ $json.body.enabled }}\",\"message\":\"Maintenance flag = {{ $json.body.enabled }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000009-0001-4000-8000-000000000003",
+        "type": "redis",
+        "position": {
+          "x": 500,
+          "y": 80
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "{{ $json.key }}",
+            "value": "{{ $json.value }}"
+          }
+        }
+      },
+      {
+        "id": "e3000009-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 500,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000009-c1",
+        "source": "e3000009-0001-4000-8000-000000000001",
+        "target": "e3000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000009-c2",
+        "source": "e3000009-0001-4000-8000-000000000002",
+        "target": "e3000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000009-c3",
+        "source": "e3000009-0001-4000-8000-000000000002",
+        "target": "e3000009-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

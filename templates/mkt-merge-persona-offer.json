@@ -1,0 +1,129 @@
+{
+  "id": "mkt-merge-persona-offer",
+  "name": "Marketing: Merge Persona + Offer \u2192 Slack",
+  "description": "Manual: merges persona and offer branches, posts personalized Slack message. Inspired by personalization marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Merge Persona + Offer \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f4000004-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "f4000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 80
+        },
+        "data": {
+          "label": "Persona",
+          "parameters": {
+            "values": "{\"persona\":\"SMB founder\",\"pain\":\"manual reporting\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000004-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 320
+        },
+        "data": {
+          "label": "Offer",
+          "parameters": {
+            "values": "{\"offer\":\"14-day trial\",\"cta\":\"Start free\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000004-0001-4000-8000-000000000004",
+        "type": "merge",
+        "position": {
+          "x": 500,
+          "y": 200
+        },
+        "data": {
+          "label": "Merge",
+          "parameters": {
+            "mode": "combine",
+            "chooseBranch": "0"
+          }
+        }
+      },
+      {
+        "id": "f4000004-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 200
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"For {{ $json.persona }} ({{ $json.pain }}): {{ $json.offer }} \u2014 {{ $json.cta }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000004-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 200
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000004-c1",
+        "source": "f4000004-0001-4000-8000-000000000001",
+        "target": "f4000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000004-c2",
+        "source": "f4000004-0001-4000-8000-000000000001",
+        "target": "f4000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f4000004-c3",
+        "source": "f4000004-0001-4000-8000-000000000002",
+        "target": "f4000004-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f4000004-c4",
+        "source": "f4000004-0001-4000-8000-000000000003",
+        "target": "f4000004-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f4000004-c5",
+        "source": "f4000004-0001-4000-8000-000000000004",
+        "target": "f4000004-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "f4000004-c6",
+        "source": "f4000004-0001-4000-8000-000000000005",
+        "target": "f4000004-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "sales-lead-sheets-slack",
+  "name": "Sales: Lead \u2192 Sheets CRM Log + Slack",
+  "description": "POST /api/webhook/sales-sheets-lead appends a row to Google Sheets and notifies Slack. Needs googleApi + sheet IDs + Slack webhook URL.",
+  "category": "sales",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Sales: Lead \u2192 Sheets CRM Log + Slack",
+    "nodes": [
+      {
+        "id": "d1000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-sheets-lead",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead Row",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"company\":\"{{ $json.body.company }}\",\"source\":\"{{ $json.body.source }}\",\"message\":\"CRM log: {{ $json.body.email }} ({{ $json.body.company }})\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000002-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Sheets Append",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Leads!A1",
+            "valuesJson": "[[\"{{ $json.email }}\",\"{{ $json.company }}\",\"{{ $json.source }}\"]]"
+          }
+        }
+      },
+      {
+        "id": "d1000002-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000002-c1",
+        "source": "d1000002-0001-4000-8000-000000000001",
+        "target": "d1000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000002-c2",
+        "source": "d1000002-0001-4000-8000-000000000002",
+        "target": "d1000002-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000002-c3",
+        "source": "d1000002-0001-4000-8000-000000000002",
+        "target": "d1000002-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "id": "support-discord-escalate",
+  "name": "Support: Escalation \u2192 Discord",
+  "description": "POST /api/webhook/support-discord posts an escalation notice. Body: subject. Inspired by community / on-call escalate support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Escalation \u2192 Discord",
+    "nodes": [
+      {
+        "id": "h3000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-discord",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Notice",
+          "parameters": {
+            "values": "{\"content\":\"Escalation: {{ $json.body.subject }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000002-0001-4000-8000-000000000003",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.content }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000002-c1",
+        "source": "h3000002-0001-4000-8000-000000000001",
+        "target": "h3000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000002-c2",
+        "source": "h3000002-0001-4000-8000-000000000002",
+        "target": "h3000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

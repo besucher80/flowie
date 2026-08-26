@@ -1,0 +1,105 @@
+{
+  "id": "docs-text-split-chunks",
+  "name": "Document Ops: Split Long Doc \u2192 Aggregate",
+  "description": "Manual: split long text into chunks then aggregate \u2014 prep for embeddings/RAG. Inspired by document chunking templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Split Long Doc \u2192 Aggregate",
+    "nodes": [
+      {
+        "id": "g1000009-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g1000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Long Doc",
+          "parameters": {
+            "values": "{\"text\":\"Alpha paragraph one. Beta paragraph two. Gamma paragraph three. Delta paragraph four.\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000009-0001-4000-8000-000000000003",
+        "type": "textSplitter",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "text": "{{ $json.text }}",
+            "chunkSize": 40,
+            "overlap": 0
+          }
+        }
+      },
+      {
+        "id": "g1000009-0001-4000-8000-000000000004",
+        "type": "aggregate",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "chunks"
+          }
+        }
+      },
+      {
+        "id": "g1000009-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Chunks",
+          "parameters": {
+            "message": "Chunks ready"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000009-c1",
+        "source": "g1000009-0001-4000-8000-000000000001",
+        "target": "g1000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000009-c2",
+        "source": "g1000009-0001-4000-8000-000000000002",
+        "target": "g1000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g1000009-c3",
+        "source": "g1000009-0001-4000-8000-000000000003",
+        "target": "g1000009-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g1000009-c4",
+        "source": "g1000009-0001-4000-8000-000000000004",
+        "target": "g1000009-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

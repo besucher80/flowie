@@ -1,0 +1,93 @@
+{
+  "id": "sales-lead-score-route",
+  "name": "Sales: Lead Tier → Hot/Cold Route",
+  "description": "POST /api/webhook/sales-score routes by tier (hot → Slack, else Log). Body: email, tier (\"hot\"|\"cold\").",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Lead Tier → Hot/Cold Route",
+    "nodes": [
+      {
+        "id": "d1000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 200 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "sales-score", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "d1000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": { "x": 300, "y": 200 },
+        "data": {
+          "label": "Lead Fields",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"tier\":\"{{ $json.body.tier }}\",\"message\":\"Hot lead {{ $json.body.email }} (tier {{ $json.body.tier }})\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000003-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": { "x": 520, "y": 200 },
+        "data": {
+          "label": "Tier == hot?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "hot"
+          }
+        }
+      },
+      {
+        "id": "d1000003-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": { "x": 760, "y": 100 },
+        "data": {
+          "label": "Hot → Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d1000003-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": { "x": 760, "y": 300 },
+        "data": {
+          "label": "Cold → Log",
+          "parameters": {
+            "message": "Cold/other lead {{ $json.email }} tier={{ $json.tier }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000003-c1",
+        "source": "d1000003-0001-4000-8000-000000000001",
+        "target": "d1000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000003-c2",
+        "source": "d1000003-0001-4000-8000-000000000002",
+        "target": "d1000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d1000003-c3",
+        "source": "d1000003-0001-4000-8000-000000000003",
+        "target": "d1000003-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "d1000003-c4",
+        "source": "d1000003-0001-4000-8000-000000000003",
+        "target": "d1000003-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

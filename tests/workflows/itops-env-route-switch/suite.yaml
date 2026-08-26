@@ -1,0 +1,26 @@
+workflow: templates/itops-env-route-switch.json
+cases:
+  - id: prod
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/prod.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "PROD alert:" }
+
+  - id: dev
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/dev.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Dev Log"
+      outputContains:
+        json:
+          env: dev

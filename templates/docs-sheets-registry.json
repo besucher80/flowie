@@ -1,0 +1,73 @@
+{
+  "id": "docs-sheets-registry",
+  "name": "Document Ops: Register Document \u2192 Sheets",
+  "description": "POST /api/webhook/docs-registry appends title/owner to a registry sheet. Body: title, owner. Needs googleApi. Inspired by document inventory templates.",
+  "category": "document-ops",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Register Document \u2192 Sheets",
+    "nodes": [
+      {
+        "id": "g1000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-registry",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Row",
+          "parameters": {
+            "values": "{\"valuesJson\":\"[[\\\"{{ $json.body.title }}\\\",\\\"{{ $json.body.owner }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000004-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Docs!A:B",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000004-c1",
+        "source": "g1000004-0001-4000-8000-000000000001",
+        "target": "g1000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000004-c2",
+        "source": "g1000004-0001-4000-8000-000000000002",
+        "target": "g1000004-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

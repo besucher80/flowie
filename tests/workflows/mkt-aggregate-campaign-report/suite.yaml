@@ -1,0 +1,14 @@
+workflow: templates/mkt-aggregate-campaign-report.json
+cases:
+  - id: report
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Campaign event report ready" }

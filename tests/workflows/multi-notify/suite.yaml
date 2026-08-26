@@ -1,0 +1,31 @@
+workflow: templates/multi-notify.json
+cases:
+  - id: happy-path
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Multi-notify:" }
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Multi-notify:" }
+
+  - id: slack-down
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 500, json: { ok: false } }
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: error
+      errorContains: "Slack webhook failed"

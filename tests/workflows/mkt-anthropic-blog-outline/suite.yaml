@@ -1,0 +1,24 @@
+workflow: templates/mkt-anthropic-blog-outline.json
+cases:
+  - id: outline
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/topic.json
+    credentials:
+      test-anthropic:
+        type: anthropicApi
+        data: { accessToken: "sk-ant-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.anthropic.com }
+        response:
+          status: 200
+          json:
+            content:
+              - text: "## Intro\n## Benefits\n## CTA"
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Blog outline:" }

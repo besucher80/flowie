@@ -1,0 +1,14 @@
+workflow: templates/other-webhook-slack.json
+cases:
+  - id: ping
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ping.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "hello other" }

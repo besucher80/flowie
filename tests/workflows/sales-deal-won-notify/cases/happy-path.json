@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "dealName": "Acme Enterprise", "amount": "€42k" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-deal-won" }
+    }
+  }
+]

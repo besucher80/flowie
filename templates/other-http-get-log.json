@@ -1,0 +1,93 @@
+{
+  "id": "other-http-get-log",
+  "name": "Other: HTTP GET \u2192 Log Status",
+  "description": "POST /api/webhook/other-http-get fetches a URL and logs status. Body: url. Inspired by probe / utility other templates.",
+  "category": "other",
+  "credentials": [],
+  "workflow": {
+    "name": "Other: HTTP GET \u2192 Log Status",
+    "nodes": [
+      {
+        "id": "i1000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-http-get",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Req",
+          "parameters": {
+            "values": "{\"url\":\"{{ $json.body.url }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000004-0001-4000-8000-000000000003",
+        "type": "httpRequest",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "GET",
+          "parameters": {
+            "method": "GET",
+            "url": "{{ $json.url }}",
+            "jsonBody": "",
+            "headersJson": "{}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "i1000004-0001-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Log",
+          "parameters": {
+            "message": "HTTP status {{ $json.statusCode }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000004-c1",
+        "source": "i1000004-0001-4000-8000-000000000001",
+        "target": "i1000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000004-c2",
+        "source": "i1000004-0001-4000-8000-000000000002",
+        "target": "i1000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "i1000004-c3",
+        "source": "i1000004-0001-4000-8000-000000000003",
+        "target": "i1000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

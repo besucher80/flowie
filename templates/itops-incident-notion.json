@@ -1,0 +1,72 @@
+{
+  "id": "itops-incident-notion",
+  "name": "IT Ops: Incident \u2192 Notion Runbook Page",
+  "description": "POST /api/webhook/itops-notion-incident creates a Notion page. Body: title. Needs notionApi. Inspired by runbook / documentation IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Incident \u2192 Notion Runbook Page",
+    "nodes": [
+      {
+        "id": "e1000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-notion-incident",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e1000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Page",
+          "parameters": {
+            "values": "{\"title\":\"Incident: {{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000008-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000008-c1",
+        "source": "e1000008-0001-4000-8000-000000000001",
+        "target": "e1000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000008-c2",
+        "source": "e1000008-0001-4000-8000-000000000002",
+        "target": "e1000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

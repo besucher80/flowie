@@ -1,0 +1,14 @@
+workflow: templates/mkt-discord-community-post.json
+cases:
+  - id: post
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/post.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Welcome to the community" }

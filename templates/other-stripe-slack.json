@@ -1,0 +1,69 @@
+{
+  "id": "other-stripe-slack",
+  "name": "Other: Stripe Event \u2192 Slack",
+  "description": "POST /api/webhook/other-stripe notifies Slack of a payment event. Body: amount, email. Inspired by payment notify other templates.",
+  "category": "other",
+  "credentials": [],
+  "workflow": {
+    "name": "Other: Stripe Event \u2192 Slack",
+    "nodes": [
+      {
+        "id": "i1000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-stripe",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"message\":\"Payment {{ $json.body.amount }} from {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000005-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000005-c1",
+        "source": "i1000005-0001-4000-8000-000000000001",
+        "target": "i1000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000005-c2",
+        "source": "i1000005-0001-4000-8000-000000000002",
+        "target": "i1000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

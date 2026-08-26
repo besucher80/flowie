@@ -1,0 +1,90 @@
+{
+  "id": "other-intake-ack",
+  "name": "Other: Intake \u2192 Slack + HTTP ACK",
+  "description": "POST /api/webhook/other-intake logs to Slack and returns {ok:true}. Body: event. Inspired by generic intake other templates.",
+  "category": "other",
+  "credentials": [],
+  "workflow": {
+    "name": "Other: Intake \u2192 Slack + HTTP ACK",
+    "nodes": [
+      {
+        "id": "i1000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-intake",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"event\":\"{{ $json.body.event }}\",\"message\":\"Intake: {{ $json.body.event }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000010-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "i1000010-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"event\":\"{{ $json.event }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000010-c1",
+        "source": "i1000010-0001-4000-8000-000000000001",
+        "target": "i1000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000010-c2",
+        "source": "i1000010-0001-4000-8000-000000000002",
+        "target": "i1000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "i1000010-c3",
+        "source": "i1000010-0001-4000-8000-000000000002",
+        "target": "i1000010-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

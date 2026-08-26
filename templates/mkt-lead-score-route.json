@@ -1,0 +1,111 @@
+{
+  "id": "mkt-lead-score-route",
+  "name": "Marketing: Lead Score \u2192 Hot/Cold Route",
+  "description": "POST /api/webhook/mkt-score routes by score (>=50 hot). Body: email, score. Inspired by lead scoring marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Lead Score \u2192 Hot/Cold Route",
+    "nodes": [
+      {
+        "id": "f1000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-score",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000004-0001-4000-8000-000000000002",
+        "type": "code",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Score",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const b = item.json.body || item.json;\n  const score = Number(b.score) || 0;\n  const tier = score >= 50 ? 'hot' : 'cold';\n  return { json: { email: b.email, score, tier, message: `${tier} lead ${b.email} (${score})` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "f1000004-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Hot?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "hot"
+          }
+        }
+      },
+      {
+        "id": "f1000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 80
+        },
+        "data": {
+          "label": "Hot Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f1000004-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 280
+        },
+        "data": {
+          "label": "Cold Log",
+          "parameters": {
+            "message": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000004-c1",
+        "source": "f1000004-0001-4000-8000-000000000001",
+        "target": "f1000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000004-c2",
+        "source": "f1000004-0001-4000-8000-000000000002",
+        "target": "f1000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f1000004-c3",
+        "source": "f1000004-0001-4000-8000-000000000003",
+        "target": "f1000004-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "f1000004-c4",
+        "source": "f1000004-0001-4000-8000-000000000003",
+        "target": "f1000004-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

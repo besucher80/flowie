@@ -1,0 +1,15 @@
+workflow: templates/mkt-http-tracking-forward.json
+cases:
+  - id: forward-ack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/event.json
+    intercepts:
+      - match: { method: POST, urlContains: httpbin.org }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: ACK
+      outputContains:
+        json:
+          statusCode: 200

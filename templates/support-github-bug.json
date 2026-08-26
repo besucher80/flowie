@@ -1,0 +1,76 @@
+{
+  "id": "support-github-bug",
+  "name": "Support: Bug Report \u2192 GitHub Issue",
+  "description": "POST /api/webhook/support-github opens a bug issue. Body: title, body. Needs githubApi. Inspired by bug-intake / engineering handoff support templates.",
+  "category": "support",
+  "credentials": [
+    "githubApi"
+  ],
+  "workflow": {
+    "name": "Support: Bug Report \u2192 GitHub Issue",
+    "nodes": [
+      {
+        "id": "h3000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-github",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Issue",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"body\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000003-0001-4000-8000-000000000003",
+        "type": "github",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "REPLACE_OWNER",
+            "repo": "REPLACE_REPO",
+            "title": "{{ $json.title }}",
+            "body": "{{ $json.body }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000003-c1",
+        "source": "h3000003-0001-4000-8000-000000000001",
+        "target": "h3000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000003-c2",
+        "source": "h3000003-0001-4000-8000-000000000002",
+        "target": "h3000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,18 @@
+workflow: templates/itops-deploy-notify-ack.json
+cases:
+  - id: deploy-ack
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/deploy.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Deployed" }
+      node: ACK
+      outputContains:
+        json:
+          service: api

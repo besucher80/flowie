@@ -1,0 +1,151 @@
+{
+  "id": "docs-approval-switch",
+  "name": "Document Ops: Approval Status \u2192 Route",
+  "description": "POST /api/webhook/docs-approval routes by status (draft|review|published). Body: title, status. Inspired by document approval / workflow templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Approval Status \u2192 Route",
+    "nodes": [
+      {
+        "id": "g1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-approval",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"status\":\"{{ $json.body.status }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Status",
+          "parameters": {
+            "field": "status",
+            "rules": "[{\"value\":\"draft\",\"output\":\"0\"},{\"value\":\"review\",\"output\":\"1\"},{\"value\":\"published\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 40
+        },
+        "data": {
+          "label": "Draft Log",
+          "parameters": {
+            "message": "Draft: {{ $json.title }}"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Review Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Please review: {{ $json.title }}"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000006",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "Published Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "Published: {{ $json.title }}"
+          }
+        }
+      },
+      {
+        "id": "g1000007-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown",
+          "parameters": {
+            "message": "Unknown status {{ $json.status }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000007-c1",
+        "source": "g1000007-0001-4000-8000-000000000001",
+        "target": "g1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000007-c2",
+        "source": "g1000007-0001-4000-8000-000000000002",
+        "target": "g1000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g1000007-c3",
+        "source": "g1000007-0001-4000-8000-000000000003",
+        "target": "g1000007-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "g1000007-c4",
+        "source": "g1000007-0001-4000-8000-000000000003",
+        "target": "g1000007-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "g1000007-c5",
+        "source": "g1000007-0001-4000-8000-000000000003",
+        "target": "g1000007-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "g1000007-c6",
+        "source": "g1000007-0001-4000-8000-000000000003",
+        "target": "g1000007-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

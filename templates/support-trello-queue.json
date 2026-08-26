@@ -1,0 +1,73 @@
+{
+  "id": "support-trello-queue",
+  "name": "Support: Ticket \u2192 Trello Card",
+  "description": "POST /api/webhook/support-trello creates a queue card. Body: name, desc. Needs trelloApi. Inspired by support queue board templates.",
+  "category": "support",
+  "credentials": [
+    "trelloApi"
+  ],
+  "workflow": {
+    "name": "Support: Ticket \u2192 Trello Card",
+    "nodes": [
+      {
+        "id": "h1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-trello",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Card",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"desc\":\"{{ $json.body.desc }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000007-0001-4000-8000-000000000003",
+        "type": "trello",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Trello",
+          "parameters": {
+            "credentialId": "",
+            "listId": "REPLACE_LIST_ID",
+            "name": "{{ $json.name }}",
+            "desc": "{{ $json.desc }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000007-c1",
+        "source": "h1000007-0001-4000-8000-000000000001",
+        "target": "h1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000007-c2",
+        "source": "h1000007-0001-4000-8000-000000000002",
+        "target": "h1000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

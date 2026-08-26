@@ -1,0 +1,66 @@
+{
+  "id": "mkt-error-workflow-slack",
+  "name": "Marketing: Error Workflow \u2192 Slack",
+  "description": "Point Settings \u2192 Error workflow here. On Error posts to Slack. Inspired by reliability around marketing automations.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Error Workflow \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f4000008-0001-4000-8000-000000000001",
+        "type": "errorTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "On Error",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "f4000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"message\":\"Marketing workflow failed: {{ $json.error }} ({{ $json.workflowName }})\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000008-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000008-c1",
+        "source": "f4000008-0001-4000-8000-000000000001",
+        "target": "f4000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000008-c2",
+        "source": "f4000008-0001-4000-8000-000000000002",
+        "target": "f4000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

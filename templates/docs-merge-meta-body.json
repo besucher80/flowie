@@ -1,0 +1,129 @@
+{
+  "id": "docs-merge-meta-body",
+  "name": "Document Ops: Merge Meta + Body \u2192 Slack",
+  "description": "Manual: merges document metadata and body branches, posts combined Slack message. Inspired by enrichment / compose document templates on n8n.io/workflows/categories/document-ops/.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Merge Meta + Body \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g3000001-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g3000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 80
+        },
+        "data": {
+          "label": "Meta",
+          "parameters": {
+            "values": "{\"title\":\"Leave Policy\",\"owner\":\"HR\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000001-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 320
+        },
+        "data": {
+          "label": "Body",
+          "parameters": {
+            "values": "{\"body\":\"Employees may request unpaid leave after manager approval.\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000001-0001-4000-8000-000000000004",
+        "type": "merge",
+        "position": {
+          "x": 500,
+          "y": 200
+        },
+        "data": {
+          "label": "Merge",
+          "parameters": {
+            "mode": "combine",
+            "chooseBranch": "0"
+          }
+        }
+      },
+      {
+        "id": "g3000001-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 200
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"{{ $json.title }} ({{ $json.owner }}): {{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000001-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 200
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000001-c1",
+        "source": "g3000001-0001-4000-8000-000000000001",
+        "target": "g3000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000001-c2",
+        "source": "g3000001-0001-4000-8000-000000000001",
+        "target": "g3000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g3000001-c3",
+        "source": "g3000001-0001-4000-8000-000000000002",
+        "target": "g3000001-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g3000001-c4",
+        "source": "g3000001-0001-4000-8000-000000000003",
+        "target": "g3000001-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g3000001-c5",
+        "source": "g3000001-0001-4000-8000-000000000004",
+        "target": "g3000001-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "g3000001-c6",
+        "source": "g3000001-0001-4000-8000-000000000005",
+        "target": "g3000001-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

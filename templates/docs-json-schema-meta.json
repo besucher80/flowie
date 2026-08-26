@@ -1,0 +1,90 @@
+{
+  "id": "docs-json-schema-meta",
+  "name": "Document Ops: Validate Meta → Schema → Slack",
+  "description": "POST /api/webhook/docs-schema validates body title+owner against JSON Schema then Slack. Body: title, owner. Inspired by metadata validation document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Validate Meta → Schema → Slack",
+    "nodes": [
+      {
+        "id": "g4000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-schema",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000005-0001-4000-8000-000000000002",
+        "type": "jsonSchema",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Validate",
+          "parameters": {
+            "schemaJson": "{\"type\":\"object\",\"required\":[\"title\",\"owner\"],\"properties\":{\"title\":{\"type\":\"string\"},\"owner\":{\"type\":\"string\"}}}",
+            "dataPath": "body",
+            "failOnInvalid": true
+          }
+        }
+      },
+      {
+        "id": "g4000005-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Meta OK: {{ $json.body.title }} / {{ $json.body.owner }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000005-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000005-c1",
+        "source": "g4000005-0001-4000-8000-000000000001",
+        "target": "g4000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000005-c2",
+        "source": "g4000005-0001-4000-8000-000000000002",
+        "target": "g4000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g4000005-c3",
+        "source": "g4000005-0001-4000-8000-000000000003",
+        "target": "g4000005-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

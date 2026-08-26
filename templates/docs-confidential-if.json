@@ -1,0 +1,111 @@
+{
+  "id": "docs-confidential-if",
+  "name": "Document Ops: Confidential Flag \u2192 Route",
+  "description": "POST /api/webhook/docs-confidential routes confidential=true \u2192 Slack else Log. Body: title, confidential. Inspired by classification / access-control document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Confidential Flag \u2192 Route",
+    "nodes": [
+      {
+        "id": "g3000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-confidential",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g3000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"confidential\":\"{{ $json.body.confidential }}\",\"message\":\"Confidential review: {{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000005-0001-4000-8000-000000000003",
+        "type": "if",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Confidential?",
+          "parameters": {
+            "field": "confidential",
+            "operator": "equals",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "id": "g3000005-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 720,
+          "y": 80
+        },
+        "data": {
+          "label": "Secure Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "g3000005-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 720,
+          "y": 280
+        },
+        "data": {
+          "label": "Public Log",
+          "parameters": {
+            "message": "Public path: {{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000005-c1",
+        "source": "g3000005-0001-4000-8000-000000000001",
+        "target": "g3000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000005-c2",
+        "source": "g3000005-0001-4000-8000-000000000002",
+        "target": "g3000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g3000005-c3",
+        "source": "g3000005-0001-4000-8000-000000000003",
+        "target": "g3000005-0001-4000-8000-000000000004",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "g3000005-c4",
+        "source": "g3000005-0001-4000-8000-000000000003",
+        "target": "g3000005-0001-4000-8000-000000000005",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

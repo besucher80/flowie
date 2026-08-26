@@ -1,0 +1,189 @@
+{
+  "id": "itops-multi-host-health",
+  "name": "IT Ops: Multi-Host Health Sweep",
+  "description": "Manual: checks a list of host URLs, keeps non-200, aggregates failures, Slack summary. Inspired by fleet / server health monitoring IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Multi-Host Health Sweep",
+    "nodes": [
+      {
+        "id": "e2000008-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 40,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 220,
+          "y": 180
+        },
+        "data": {
+          "label": "Hosts",
+          "parameters": {
+            "values": "{\"hosts\":[{\"name\":\"ok\",\"url\":\"https://httpbin.org/status/200\"},{\"name\":\"bad\",\"url\":\"https://httpbin.org/status/500\"}]}"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 400,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "hosts",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000004",
+        "type": "httpRequest",
+        "position": {
+          "x": 580,
+          "y": 180
+        },
+        "data": {
+          "label": "Probe",
+          "parameters": {
+            "method": "GET",
+            "url": "{{ $json.url }}",
+            "jsonBody": "",
+            "headersJson": "{}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 760,
+          "y": 180
+        },
+        "data": {
+          "label": "Norm",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.name }}\",\"statusCode\":\"{{ $json.statusCode }}\",\"url\":\"{{ $json.url }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000006",
+        "type": "filter",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Failed Only",
+          "parameters": {
+            "field": "statusCode",
+            "operator": "notEquals",
+            "value": "200"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000007",
+        "type": "aggregate",
+        "position": {
+          "x": 1120,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "failures"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000008",
+        "type": "set",
+        "position": {
+          "x": 1300,
+          "y": 180
+        },
+        "data": {
+          "label": "Summary",
+          "parameters": {
+            "values": "{\"message\":\"Host health failures detected \u2014 see failures payload\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000008-0001-4000-8000-000000000009",
+        "type": "slackWebhook",
+        "position": {
+          "x": 1480,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000008-c1",
+        "source": "e2000008-0001-4000-8000-000000000001",
+        "target": "e2000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000008-c2",
+        "source": "e2000008-0001-4000-8000-000000000002",
+        "target": "e2000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e2000008-c3",
+        "source": "e2000008-0001-4000-8000-000000000003",
+        "target": "e2000008-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e2000008-c4",
+        "source": "e2000008-0001-4000-8000-000000000004",
+        "target": "e2000008-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "e2000008-c5",
+        "source": "e2000008-0001-4000-8000-000000000005",
+        "target": "e2000008-0001-4000-8000-000000000006"
+      },
+      {
+        "id": "e2000008-c6",
+        "source": "e2000008-0001-4000-8000-000000000006",
+        "target": "e2000008-0001-4000-8000-000000000007"
+      },
+      {
+        "id": "e2000008-c7",
+        "source": "e2000008-0001-4000-8000-000000000007",
+        "target": "e2000008-0001-4000-8000-000000000008"
+      },
+      {
+        "id": "e2000008-c8",
+        "source": "e2000008-0001-4000-8000-000000000008",
+        "target": "e2000008-0001-4000-8000-000000000009"
+      }
+    ],
+    "settings": {}
+  }
+}

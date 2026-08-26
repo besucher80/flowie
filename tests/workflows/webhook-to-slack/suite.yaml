@@ -1,0 +1,36 @@
+workflow: templates/webhook-to-slack.json
+cases:
+  - id: happy-path
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      node: slackWebhook
+      outputContains: { json: { slackOk: true } }
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Webhook ping:" }
+
+  - id: slack-500
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/slack-500.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 500, json: { ok: false } }
+    expect:
+      status: error
+      errorContains: "Slack webhook failed (500)"
+
+  - id: unmocked-fails
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/happy-path.json
+    intercepts: []
+    expect:
+      status: error
+      errorContains: "Unmocked HTTP request"

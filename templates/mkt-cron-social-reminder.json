@@ -1,0 +1,68 @@
+{
+  "id": "mkt-cron-social-reminder",
+  "name": "Marketing: Daily Social Post Reminder \u2192 Slack",
+  "description": "Cron 09:00 reminds the team to publish scheduled social posts. Inspired by social media scheduling marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Daily Social Post Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f1000008-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 9 * * *"
+          }
+        }
+      },
+      {
+        "id": "f1000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Marketing: publish today\u2019s scheduled social posts.\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000008-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000008-c1",
+        "source": "f1000008-0001-4000-8000-000000000001",
+        "target": "f1000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000008-c2",
+        "source": "f1000008-0001-4000-8000-000000000002",
+        "target": "f1000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

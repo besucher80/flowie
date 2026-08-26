@@ -1,0 +1,113 @@
+{
+  "id": "sales-http-enrich-lead",
+  "name": "Sales: HTTP Enrich Lead \u2192 Slack",
+  "description": "POST /api/webhook/sales-enrich looks up a domain via HTTP (default httpbin), then posts to Slack. Body: domain. Replace URL with your enrichment API. Inspired by lead-enrichment sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: HTTP Enrich Lead \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d3000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-enrich",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Domain",
+          "parameters": {
+            "values": "{\"domain\":\"{{ $json.body.domain }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000004-0001-4000-8000-000000000003",
+        "type": "httpRequest",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Enrich API",
+          "parameters": {
+            "method": "GET",
+            "url": "https://httpbin.org/get?domain={{ $json.domain }}",
+            "jsonBody": "",
+            "headersJson": "{}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "d3000004-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack Text",
+          "parameters": {
+            "values": "{\"message\":\"Enriched lead domain={{ $json.domain }} (see http response args)\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000004-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000004-c1",
+        "source": "d3000004-0001-4000-8000-000000000001",
+        "target": "d3000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000004-c2",
+        "source": "d3000004-0001-4000-8000-000000000002",
+        "target": "d3000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000004-c3",
+        "source": "d3000004-0001-4000-8000-000000000003",
+        "target": "d3000004-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d3000004-c4",
+        "source": "d3000004-0001-4000-8000-000000000004",
+        "target": "d3000004-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

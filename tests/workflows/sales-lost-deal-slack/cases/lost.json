@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "dealName": "Zephyr", "reason": "budget" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-lost" }
+    }
+  }
+]

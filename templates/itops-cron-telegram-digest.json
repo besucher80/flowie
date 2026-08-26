@@ -1,0 +1,71 @@
+{
+  "id": "itops-cron-telegram-digest",
+  "name": "IT Ops: Hourly Ops Digest \u2192 Telegram",
+  "description": "Cron hourly posts a short ops digest to Telegram. Needs telegramApi. Inspired by scheduled ops digest IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Hourly Ops Digest \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "e4000005-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 * * * *"
+          }
+        }
+      },
+      {
+        "id": "e4000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Digest",
+          "parameters": {
+            "values": "{\"text\":\"Hourly IT Ops digest: check dashboards, queues, and on-call handoff.\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000005-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e4000005-c1",
+        "source": "e4000005-0001-4000-8000-000000000001",
+        "target": "e4000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e4000005-c2",
+        "source": "e4000005-0001-4000-8000-000000000002",
+        "target": "e4000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

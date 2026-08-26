@@ -1,0 +1,71 @@
+{
+  "id": "sales-mysql-lead-insert",
+  "name": "Sales: Lead \u2192 MySQL Insert",
+  "description": "POST /api/webhook/sales-mysql-lead inserts a lead row. Body: email, company. Needs mysql credential. Inspired by MySQL sales CRM templates.",
+  "category": "sales",
+  "credentials": [
+    "mysql"
+  ],
+  "workflow": {
+    "name": "Sales: Lead \u2192 MySQL Insert",
+    "nodes": [
+      {
+        "id": "d2000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-mysql-lead",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"company\":\"{{ $json.body.company }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000007-0001-4000-8000-000000000003",
+        "type": "mysql",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO leads (email, company) VALUES ('{{ $json.email }}', '{{ $json.company }}')"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000007-c1",
+        "source": "d2000007-0001-4000-8000-000000000001",
+        "target": "d2000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000007-c2",
+        "source": "d2000007-0001-4000-8000-000000000002",
+        "target": "d2000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

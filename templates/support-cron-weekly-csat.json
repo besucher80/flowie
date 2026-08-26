@@ -1,0 +1,68 @@
+{
+  "id": "support-cron-weekly-csat",
+  "name": "Support: Weekly CSAT Reminder \u2192 Slack",
+  "description": "Cron Monday 11:00 reminds the team to review CSAT dips. Inspired by scheduled QA / CSAT review support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Weekly CSAT Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h4000007-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 11 * * 1"
+          }
+        }
+      },
+      {
+        "id": "h4000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Support: review CSAT scores under 4 from last week.\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000007-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000007-c1",
+        "source": "h4000007-0001-4000-8000-000000000001",
+        "target": "h4000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000007-c2",
+        "source": "h4000007-0001-4000-8000-000000000002",
+        "target": "h4000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

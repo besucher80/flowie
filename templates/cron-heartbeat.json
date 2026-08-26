@@ -1,0 +1,67 @@
+{
+  "id": "cron-heartbeat",
+  "name": "Cron Heartbeat",
+  "description": "Runs every minute, stamps a heartbeat message, and logs it. Adjust the cron expression as needed.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Cron Heartbeat",
+    "nodes": [
+      {
+        "id": "33333333-3333-4333-8333-333333333301",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron Trigger",
+          "parameters": {
+            "cronExpression": "* * * * *"
+          }
+        }
+      },
+      {
+        "id": "33333333-3333-4333-8333-333333333302",
+        "type": "set",
+        "position": {
+          "x": 340,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"heartbeat\": true, \"source\": \"cron\"}"
+          }
+        }
+      },
+      {
+        "id": "33333333-3333-4333-8333-333333333303",
+        "type": "logOutput",
+        "position": {
+          "x": 600,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Heartbeat: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "33333333-3333-4333-8333-3333333333c1",
+        "source": "33333333-3333-4333-8333-333333333301",
+        "target": "33333333-3333-4333-8333-333333333302"
+      },
+      {
+        "id": "33333333-3333-4333-8333-3333333333c2",
+        "source": "33333333-3333-4333-8333-333333333302",
+        "target": "33333333-3333-4333-8333-333333333303"
+      }
+    ],
+    "settings": {}
+  }
+}

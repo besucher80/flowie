@@ -1,0 +1,94 @@
+{
+  "id": "itops-jira-and-slack",
+  "name": "IT Ops: Incident \u2192 Jira + Slack",
+  "description": "POST /api/webhook/itops-jira-slack creates a Jira issue and pings Slack. Body: summary. Needs jiraApi. Inspired by incident ticket + notify IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "jiraApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Incident \u2192 Jira + Slack",
+    "nodes": [
+      {
+        "id": "e4000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-jira-slack",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e4000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Incident",
+          "parameters": {
+            "values": "{\"message\":\"{{ $json.body.summary }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000004-0001-4000-8000-000000000003",
+        "type": "jira",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Jira",
+          "parameters": {
+            "credentialId": "",
+            "siteUrl": "https://your-domain.atlassian.net",
+            "projectKey": "ITOPS",
+            "summary": "{{ $json.message }}",
+            "issueType": "Bug"
+          }
+        }
+      },
+      {
+        "id": "e4000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Ticketed: {{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e4000004-c1",
+        "source": "e4000004-0001-4000-8000-000000000001",
+        "target": "e4000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e4000004-c2",
+        "source": "e4000004-0001-4000-8000-000000000002",
+        "target": "e4000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e4000004-c3",
+        "source": "e4000004-0001-4000-8000-000000000002",
+        "target": "e4000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

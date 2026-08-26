@@ -1,0 +1,14 @@
+workflow: templates/sales-lost-deal-slack.json
+cases:
+  - id: lost-alert
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/lost.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Deal lost:" }

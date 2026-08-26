@@ -1,0 +1,75 @@
+{
+  "id": "multi-notify",
+  "name": "Multi-Notify (Slack + Discord)",
+  "description": "POST /api/webhook/multi-notify fans out the same message to Slack and Discord webhooks in parallel.",
+  "category": "notify",
+  "credentials": [],
+  "workflow": {
+    "name": "Multi-Notify (Slack + Discord)",
+    "nodes": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 200 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "multi-notify", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "type": "set",
+        "position": { "x": 340, "y": 200 },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"Multi-notify: {{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03",
+        "type": "slackWebhook",
+        "position": { "x": 620, "y": 80 },
+        "data": {
+          "label": "Slack Webhook",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04",
+        "type": "discordWebhook",
+        "position": { "x": 620, "y": 320 },
+        "data": {
+          "label": "Discord Webhook",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.message }}",
+            "username": "n8n-rebuild"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac1",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa01",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02"
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac2",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa03"
+      },
+      {
+        "id": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaac3",
+        "source": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa02",
+        "target": "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaa04"
+      }
+    ],
+    "settings": {}
+  }
+}

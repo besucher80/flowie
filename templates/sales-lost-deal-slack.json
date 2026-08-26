@@ -1,0 +1,69 @@
+{
+  "id": "sales-lost-deal-slack",
+  "name": "Sales: Lost Deal \u2192 Slack Postmortem",
+  "description": "POST /api/webhook/sales-lost announces a lost deal for review. Body: dealName, reason. Inspired by deal-lost / win-loss sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Lost Deal \u2192 Slack Postmortem",
+    "nodes": [
+      {
+        "id": "d2000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-lost",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Loss",
+          "parameters": {
+            "values": "{\"message\":\"Deal lost: {{ $json.body.dealName }} \u2014 reason: {{ $json.body.reason }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000009-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000009-c1",
+        "source": "d2000009-0001-4000-8000-000000000001",
+        "target": "d2000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000009-c2",
+        "source": "d2000009-0001-4000-8000-000000000002",
+        "target": "d2000009-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

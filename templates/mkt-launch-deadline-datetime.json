@@ -1,0 +1,112 @@
+{
+  "id": "mkt-launch-deadline-datetime",
+  "name": "Marketing: Launch Deadline (+3d) \u2192 Slack",
+  "description": "POST /api/webhook/mkt-launch-deadline adds 3 days and notifies Slack. Body: campaign. Inspired by campaign planning marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Launch Deadline (+3d) \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f4000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-launch-deadline",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f4000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Campaign",
+          "parameters": {
+            "values": "{\"campaign\":\"{{ $json.body.campaign }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000005-0001-4000-8000-000000000003",
+        "type": "dateTime",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Due +3d",
+          "parameters": {
+            "action": "add",
+            "inputField": "",
+            "outputField": "deadline",
+            "format": "YYYY-MM-DD",
+            "amount": 3,
+            "unit": "days"
+          }
+        }
+      },
+      {
+        "id": "f4000005-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Launch {{ $json.campaign }} targeted for {{ $json.deadline }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f4000005-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f4000005-c1",
+        "source": "f4000005-0001-4000-8000-000000000001",
+        "target": "f4000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f4000005-c2",
+        "source": "f4000005-0001-4000-8000-000000000002",
+        "target": "f4000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f4000005-c3",
+        "source": "f4000005-0001-4000-8000-000000000003",
+        "target": "f4000005-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f4000005-c4",
+        "source": "f4000005-0001-4000-8000-000000000004",
+        "target": "f4000005-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

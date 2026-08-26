@@ -1,0 +1,90 @@
+{
+  "id": "sales-quote-markdown-html",
+  "name": "Sales: Quote Markdown \u2192 HTML \u2192 Slack",
+  "description": "POST /api/webhook/sales-quote-md converts quote markdown to HTML then notifies Slack. Body: markdown. Inspired by quote-generation sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Quote Markdown \u2192 HTML \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d4000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-quote-md",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "MD",
+          "parameters": {
+            "values": "{\"markdown\":\"{{ $json.body.markdown }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000004-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "To HTML",
+          "parameters": {
+            "action": "markdownToHtml",
+            "inputField": "markdown",
+            "outputField": "html"
+          }
+        }
+      },
+      {
+        "id": "d4000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Quote HTML ready ({{ $json.html }})"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000004-c1",
+        "source": "d4000004-0001-4000-8000-000000000001",
+        "target": "d4000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000004-c2",
+        "source": "d4000004-0001-4000-8000-000000000002",
+        "target": "d4000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000004-c3",
+        "source": "d4000004-0001-4000-8000-000000000003",
+        "target": "d4000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

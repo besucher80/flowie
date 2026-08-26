@@ -1,0 +1,111 @@
+{
+  "id": "merge-two-branches",
+  "name": "Merge Two Branches",
+  "description": "Splits into two Set branches and merges them with append mode.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Merge Two Branches",
+    "nodes": [
+      {
+        "id": "77777777-7777-4777-8777-777777777701",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777702",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 80
+        },
+        "data": {
+          "label": "Set A",
+          "parameters": {
+            "values": "{\"branch\": \"A\", \"value\": 1}"
+          }
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777703",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 320
+        },
+        "data": {
+          "label": "Set B",
+          "parameters": {
+            "values": "{\"branch\": \"B\", \"value\": 2}"
+          }
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777704",
+        "type": "merge",
+        "position": {
+          "x": 560,
+          "y": 200
+        },
+        "data": {
+          "label": "Merge",
+          "parameters": {
+            "mode": "append",
+            "chooseBranch": "0"
+          }
+        }
+      },
+      {
+        "id": "77777777-7777-4777-8777-777777777705",
+        "type": "logOutput",
+        "position": {
+          "x": 800,
+          "y": 200
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Log Output: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "77777777-7777-4777-8777-7777777777c1",
+        "source": "77777777-7777-4777-8777-777777777701",
+        "target": "77777777-7777-4777-8777-777777777702"
+      },
+      {
+        "id": "77777777-7777-4777-8777-7777777777c2",
+        "source": "77777777-7777-4777-8777-777777777701",
+        "target": "77777777-7777-4777-8777-777777777703"
+      },
+      {
+        "id": "77777777-7777-4777-8777-7777777777c3",
+        "source": "77777777-7777-4777-8777-777777777702",
+        "target": "77777777-7777-4777-8777-777777777704",
+        "targetHandle": "0"
+      },
+      {
+        "id": "77777777-7777-4777-8777-7777777777c4",
+        "source": "77777777-7777-4777-8777-777777777703",
+        "target": "77777777-7777-4777-8777-777777777704",
+        "targetHandle": "1"
+      },
+      {
+        "id": "77777777-7777-4777-8777-7777777777c5",
+        "source": "77777777-7777-4777-8777-777777777704",
+        "target": "77777777-7777-4777-8777-777777777705"
+      }
+    ],
+    "settings": {}
+  }
+}

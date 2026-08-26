@@ -1,0 +1,74 @@
+{
+  "id": "sales-jira-handoff",
+  "name": "Sales: Deal Handoff \u2192 Jira",
+  "description": "POST /api/webhook/sales-jira-handoff opens a Task for CS/ops. Body: dealName, notes. Needs jiraApi (email:apiToken). Inspired by sales\u2192ops handoff templates.",
+  "category": "sales",
+  "credentials": [
+    "jiraApi"
+  ],
+  "workflow": {
+    "name": "Sales: Deal Handoff \u2192 Jira",
+    "nodes": [
+      {
+        "id": "d3000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-jira-handoff",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Handoff",
+          "parameters": {
+            "values": "{\"message\":\"Sales handoff: {{ $json.body.dealName }} \u2014 {{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000002-0001-4000-8000-000000000003",
+        "type": "jira",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Jira",
+          "parameters": {
+            "credentialId": "",
+            "siteUrl": "https://your-domain.atlassian.net",
+            "projectKey": "SALES",
+            "summary": "{{ $json.message }}",
+            "issueType": "Task"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000002-c1",
+        "source": "d3000002-0001-4000-8000-000000000001",
+        "target": "d3000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000002-c2",
+        "source": "d3000002-0001-4000-8000-000000000002",
+        "target": "d3000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

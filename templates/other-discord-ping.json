@@ -1,0 +1,69 @@
+{
+  "id": "other-discord-ping",
+  "name": "Other: Webhook Ping \u2192 Discord",
+  "description": "POST /api/webhook/other-discord posts content to Discord. Body: text. Inspired by community notify other templates.",
+  "category": "other",
+  "credentials": [],
+  "workflow": {
+    "name": "Other: Webhook Ping \u2192 Discord",
+    "nodes": [
+      {
+        "id": "i1000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-discord",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"content\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000008-0001-4000-8000-000000000003",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.content }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000008-c1",
+        "source": "i1000008-0001-4000-8000-000000000001",
+        "target": "i1000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000008-c2",
+        "source": "i1000008-0001-4000-8000-000000000002",
+        "target": "i1000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

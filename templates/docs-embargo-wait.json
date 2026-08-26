@@ -1,0 +1,89 @@
+{
+  "id": "docs-embargo-wait",
+  "name": "Document Ops: Embargo Delay \u2192 Slack",
+  "description": "POST /api/webhook/docs-embargo waits 1s (demo; raise for real embargo), then Slack publish notice. Body: title. Inspired by embargo / scheduled publish document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Embargo Delay \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g3000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-embargo",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g3000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Doc",
+          "parameters": {
+            "values": "{\"message\":\"Embargo lifted \u2014 publish {{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000006-0001-4000-8000-000000000003",
+        "type": "wait",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Wait 1s",
+          "parameters": {
+            "amount": 1,
+            "unit": "seconds"
+          }
+        }
+      },
+      {
+        "id": "g3000006-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000006-c1",
+        "source": "g3000006-0001-4000-8000-000000000001",
+        "target": "g3000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000006-c2",
+        "source": "g3000006-0001-4000-8000-000000000002",
+        "target": "g3000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g3000006-c3",
+        "source": "g3000006-0001-4000-8000-000000000003",
+        "target": "g3000006-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

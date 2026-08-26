@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "dealName": "Beta Co", "stage": "discovery" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-pipeline" }
+    }
+  }
+]

@@ -1,0 +1,27 @@
+workflow: templates/other-status-switch.json
+cases:
+  - id: warn
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/warn.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Warn:" }
+
+  - id: error
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/error.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Error:" }

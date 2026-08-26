@@ -1,0 +1,114 @@
+{
+  "id": "manual-http-tool-llm",
+  "name": "Manual \u2192 HTTP Tool + LLM",
+  "description": "Fetches httpbin, then asks OpenAI to interpret the tool result. Needs openaiApi + internet.",
+  "category": "ai",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Manual \u2192 HTTP Tool + LLM",
+    "nodes": [
+      {
+        "id": "d5000001-0000-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d5000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"question\": \"What URL did the tool call?\"}"
+          }
+        }
+      },
+      {
+        "id": "d5000003-0000-4000-8000-000000000003",
+        "type": "httpRequest",
+        "position": {
+          "x": 500,
+          "y": 160
+        },
+        "data": {
+          "label": "HTTP Tool",
+          "parameters": {
+            "method": "GET",
+            "url": "https://httpbin.org/get?tool=n8n-rebuild",
+            "jsonBody": "",
+            "headersJson": "{}",
+            "credentialId": "",
+            "responseFormat": "json",
+            "binaryPropertyName": "data"
+          }
+        }
+      },
+      {
+        "id": "d5000004-0000-4000-8000-000000000004",
+        "type": "openaiChat",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "OpenAI Chat",
+          "parameters": {
+            "credentialId": "",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "You are an agent that reads HTTP tool JSON and answers the user briefly.",
+            "userMessage": "Question: {{ $json.question }}\nTool JSON: {{ $json.body }}"
+          }
+        }
+      },
+      {
+        "id": "d5000005-0000-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 980,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Agent: {{ $json.reply }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d5000006-0000-4000-8000-000000000006",
+        "source": "d5000001-0000-4000-8000-000000000001",
+        "target": "d5000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "d5000007-0000-4000-8000-000000000007",
+        "source": "d5000002-0000-4000-8000-000000000002",
+        "target": "d5000003-0000-4000-8000-000000000003"
+      },
+      {
+        "id": "d5000008-0000-4000-8000-000000000008",
+        "source": "d5000003-0000-4000-8000-000000000003",
+        "target": "d5000004-0000-4000-8000-000000000004"
+      },
+      {
+        "id": "d5000009-0000-4000-8000-000000000009",
+        "source": "d5000004-0000-4000-8000-000000000004",
+        "target": "d5000005-0000-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

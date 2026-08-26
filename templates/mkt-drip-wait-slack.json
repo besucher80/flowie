@@ -1,0 +1,89 @@
+{
+  "id": "mkt-drip-wait-slack",
+  "name": "Marketing: Drip Delay \u2192 Slack",
+  "description": "POST /api/webhook/mkt-drip waits 1s (demo; raise for real drip), then Slack. Body: email, step. Inspired by drip / nurture sequence marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Drip Delay \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f2000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-drip",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Step",
+          "parameters": {
+            "values": "{\"message\":\"Drip step {{ $json.body.step }} \u2192 {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000009-0001-4000-8000-000000000003",
+        "type": "wait",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Wait 1s",
+          "parameters": {
+            "amount": 1,
+            "unit": "seconds"
+          }
+        }
+      },
+      {
+        "id": "f2000009-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000009-c1",
+        "source": "f2000009-0001-4000-8000-000000000001",
+        "target": "f2000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000009-c2",
+        "source": "f2000009-0001-4000-8000-000000000002",
+        "target": "f2000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f2000009-c3",
+        "source": "f2000009-0001-4000-8000-000000000003",
+        "target": "f2000009-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

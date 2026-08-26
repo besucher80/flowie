@@ -1,0 +1,26 @@
+workflow: templates/mkt-channel-switch.json
+cases:
+  - id: social
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/social.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Social:" }
+
+  - id: email
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/email.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Email Queue"
+      outputContains:
+        json:
+          channel: email

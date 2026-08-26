@@ -1,0 +1,71 @@
+{
+  "id": "mkt-postgres-subscriber",
+  "name": "Marketing: Subscriber \u2192 Postgres Insert",
+  "description": "POST /api/webhook/mkt-subscribe inserts a subscriber row. Body: email, list. Needs postgres. Adjust SQL. Inspired by list / CRM sync marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "postgres"
+  ],
+  "workflow": {
+    "name": "Marketing: Subscriber \u2192 Postgres Insert",
+    "nodes": [
+      {
+        "id": "f2000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-subscribe",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Sub",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"list\":\"{{ $json.body.list }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000010-0001-4000-8000-000000000003",
+        "type": "postgres",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Postgres",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO subscribers (email, list) VALUES ('{{ $json.email }}', '{{ $json.list }}') RETURNING *"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000010-c1",
+        "source": "f2000010-0001-4000-8000-000000000001",
+        "target": "f2000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000010-c2",
+        "source": "f2000010-0001-4000-8000-000000000002",
+        "target": "f2000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

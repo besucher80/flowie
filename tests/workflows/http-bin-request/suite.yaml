@@ -1,0 +1,28 @@
+workflow: templates/http-bin-request.json
+cases:
+  - id: happy-path
+    trigger:
+      nodeId: manualTrigger
+      itemsFile: cases/happy-path.json
+    intercepts:
+      - match: { method: GET, urlContains: httpbin.org }
+        response:
+          status: 200
+          json:
+            args: { from: n8n-rebuild }
+            url: https://httpbin.org/get?from=n8n-rebuild
+    expect:
+      status: success
+      node: httpRequest
+      outputContains: { json: { statusCode: 200 } }
+      outbound:
+        - match: { method: GET, urlContains: httpbin.org }
+
+  - id: unmocked-fails
+    trigger:
+      nodeId: manualTrigger
+      itemsFile: cases/happy-path.json
+    intercepts: []
+    expect:
+      status: error
+      errorContains: "Unmocked HTTP request"

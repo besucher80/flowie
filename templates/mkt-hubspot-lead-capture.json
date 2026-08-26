@@ -1,0 +1,93 @@
+{
+  "id": "mkt-hubspot-lead-capture",
+  "name": "Marketing: Form Lead \u2192 HubSpot + Slack",
+  "description": "POST /api/webhook/mkt-hubspot creates a HubSpot contact and pings Slack. Body: email, firstname, lastname. Needs hubspotApi. Inspired by lead capture marketing templates on n8n.io/workflows/categories/marketing/.",
+  "category": "marketing",
+  "credentials": [
+    "hubspotApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Form Lead \u2192 HubSpot + Slack",
+    "nodes": [
+      {
+        "id": "f2000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-hubspot",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"firstname\":\"{{ $json.body.firstname }}\",\"lastname\":\"{{ $json.body.lastname }}\",\"message\":\"New marketing lead: {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000001-0001-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "HubSpot",
+          "parameters": {
+            "credentialId": "",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      },
+      {
+        "id": "f2000001-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000001-c1",
+        "source": "f2000001-0001-4000-8000-000000000001",
+        "target": "f2000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000001-c2",
+        "source": "f2000001-0001-4000-8000-000000000002",
+        "target": "f2000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f2000001-c3",
+        "source": "f2000001-0001-4000-8000-000000000002",
+        "target": "f2000001-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

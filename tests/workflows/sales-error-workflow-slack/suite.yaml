@@ -1,0 +1,14 @@
+workflow: templates/sales-error-workflow-slack.json
+cases:
+  - id: on-error
+    trigger:
+      nodeId: "On Error"
+      itemsFile: cases/err.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Sales workflow failed:" }

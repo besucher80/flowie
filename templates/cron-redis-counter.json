@@ -1,0 +1,113 @@
+{
+  "id": "cron-redis-counter",
+  "name": "Cron \u2192 Redis Counter ++",
+  "description": "Every minute: GET counter key \u2192 Code increments \u2192 SET back. Create a redis credential (e.g. redis://localhost:6379).",
+  "category": "notify",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "Cron \u2192 Redis Counter ++",
+    "nodes": [
+      {
+        "id": "aa888888-8888-4888-8888-888888888801",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron Trigger",
+          "parameters": {
+            "cronExpression": "* * * * *"
+          }
+        }
+      },
+      {
+        "id": "aa888888-8888-4888-8888-888888888802",
+        "type": "redis",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Redis Get",
+          "parameters": {
+            "credentialId": "",
+            "operation": "get",
+            "key": "n8n-rebuild:counter",
+            "value": ""
+          }
+        }
+      },
+      {
+        "id": "aa888888-8888-4888-8888-888888888803",
+        "type": "code",
+        "position": {
+          "x": 540,
+          "y": 160
+        },
+        "data": {
+          "label": "Increment",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const current = Number(item.json.redisValue ?? 0);\n  const count = Number.isFinite(current) ? current + 1 : 1;\n  return { json: { ...item.json, count: String(count) } };\n});"
+          }
+        }
+      },
+      {
+        "id": "aa888888-8888-4888-8888-888888888804",
+        "type": "redis",
+        "position": {
+          "x": 780,
+          "y": 160
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "n8n-rebuild:counter",
+            "value": "{{ $json.count }}"
+          }
+        }
+      },
+      {
+        "id": "aa888888-8888-4888-8888-888888888805",
+        "type": "logOutput",
+        "position": {
+          "x": 1020,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Log Output: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa888888-8888-4888-8888-8888888888c1",
+        "source": "aa888888-8888-4888-8888-888888888801",
+        "target": "aa888888-8888-4888-8888-888888888802"
+      },
+      {
+        "id": "aa888888-8888-4888-8888-8888888888c2",
+        "source": "aa888888-8888-4888-8888-888888888802",
+        "target": "aa888888-8888-4888-8888-888888888803"
+      },
+      {
+        "id": "aa888888-8888-4888-8888-8888888888c3",
+        "source": "aa888888-8888-4888-8888-888888888803",
+        "target": "aa888888-8888-4888-8888-888888888804"
+      },
+      {
+        "id": "aa888888-8888-4888-8888-8888888888c4",
+        "source": "aa888888-8888-4888-8888-888888888804",
+        "target": "aa888888-8888-4888-8888-888888888805"
+      }
+    ],
+    "settings": {}
+  }
+}

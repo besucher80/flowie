@@ -1,0 +1,73 @@
+{
+  "id": "support-twilio-sms",
+  "name": "Support: Urgent Alert \u2192 Twilio SMS",
+  "description": "POST /api/webhook/support-sms sends an urgent support SMS. Body: to, text. Needs twilioApi. Inspired by critical alert / SMS support templates.",
+  "category": "support",
+  "credentials": [
+    "twilioApi"
+  ],
+  "workflow": {
+    "name": "Support: Urgent Alert \u2192 Twilio SMS",
+    "nodes": [
+      {
+        "id": "h3000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-sms",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "SMS",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000008-0001-4000-8000-000000000003",
+        "type": "twilio",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Twilio",
+          "parameters": {
+            "credentialId": "",
+            "from": "+10000000000",
+            "to": "{{ $json.to }}",
+            "body": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000008-c1",
+        "source": "h3000008-0001-4000-8000-000000000001",
+        "target": "h3000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000008-c2",
+        "source": "h3000008-0001-4000-8000-000000000002",
+        "target": "h3000008-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

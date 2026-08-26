@@ -1,0 +1,124 @@
+{
+  "id": "docs-aggregate-titles",
+  "name": "Document Ops: Aggregate Titles \u2192 Slack Report",
+  "description": "Manual: split title list, aggregate, Slack a count report. Inspired by inventory / batch report document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Aggregate Titles \u2192 Slack Report",
+    "nodes": [
+      {
+        "id": "g4000010-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g4000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"titles\":[{\"title\":\"A\"},{\"title\":\"B\"},{\"title\":\"C\"}]}"
+          }
+        }
+      },
+      {
+        "id": "g4000010-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "titles",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "g4000010-0001-4000-8000-000000000004",
+        "type": "aggregate",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "items"
+          }
+        }
+      },
+      {
+        "id": "g4000010-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Document title report ready ({{ $json.count }} items)\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000010-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 1060,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000010-c1",
+        "source": "g4000010-0001-4000-8000-000000000001",
+        "target": "g4000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000010-c2",
+        "source": "g4000010-0001-4000-8000-000000000002",
+        "target": "g4000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g4000010-c3",
+        "source": "g4000010-0001-4000-8000-000000000003",
+        "target": "g4000010-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g4000010-c4",
+        "source": "g4000010-0001-4000-8000-000000000004",
+        "target": "g4000010-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "g4000010-c5",
+        "source": "g4000010-0001-4000-8000-000000000005",
+        "target": "g4000010-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

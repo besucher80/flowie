@@ -1,0 +1,20 @@
+workflow: templates/support-hubspot-contact.json
+cases:
+  - id: contact
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/contact.json
+    credentials:
+      test-hubspot:
+        type: hubspotApi
+        data: { accessToken: "pat-test" }
+    intercepts:
+      - match: { method: POST, urlContains: api.hubapi.com }
+        response: { status: 200, json: { id: "1" } }
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Support contact:" }

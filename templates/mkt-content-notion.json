@@ -1,0 +1,72 @@
+{
+  "id": "mkt-content-notion",
+  "name": "Marketing: Content Brief \u2192 Notion",
+  "description": "POST /api/webhook/mkt-content creates a Notion page for the brief. Body: title. Needs notionApi. Inspired by content ops marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Content Brief \u2192 Notion",
+    "nodes": [
+      {
+        "id": "f1000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-content",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Brief",
+          "parameters": {
+            "values": "{\"title\":\"Content: {{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000006-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000006-c1",
+        "source": "f1000006-0001-4000-8000-000000000001",
+        "target": "f1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000006-c2",
+        "source": "f1000006-0001-4000-8000-000000000002",
+        "target": "f1000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

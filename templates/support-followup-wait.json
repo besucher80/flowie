@@ -1,0 +1,89 @@
+{
+  "id": "support-followup-wait",
+  "name": "Support: Follow-up Delay \u2192 Slack",
+  "description": "POST /api/webhook/support-followup waits 1s (demo; raise for real follow-up), then Slack. Body: ticket. Inspired by follow-up / nurture support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Follow-up Delay \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h2000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-followup",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"message\":\"Follow up on ticket {{ $json.body.ticket }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000010-0001-4000-8000-000000000003",
+        "type": "wait",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Wait 1s",
+          "parameters": {
+            "amount": 1,
+            "unit": "seconds"
+          }
+        }
+      },
+      {
+        "id": "h2000010-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000010-c1",
+        "source": "h2000010-0001-4000-8000-000000000001",
+        "target": "h2000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000010-c2",
+        "source": "h2000010-0001-4000-8000-000000000002",
+        "target": "h2000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h2000010-c3",
+        "source": "h2000010-0001-4000-8000-000000000003",
+        "target": "h2000010-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

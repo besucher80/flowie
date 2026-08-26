@@ -1,0 +1,76 @@
+{
+  "id": "sales-github-deal-issue",
+  "name": "Sales: Deal \u2192 GitHub Issue",
+  "description": "POST /api/webhook/sales-github-deal opens a tracking issue. Body: dealName, notes. Needs githubApi + owner/repo. Inspired by deal-tracking sales templates on n8n.io.",
+  "category": "sales",
+  "credentials": [
+    "githubApi"
+  ],
+  "workflow": {
+    "name": "Sales: Deal \u2192 GitHub Issue",
+    "nodes": [
+      {
+        "id": "d4000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-github-deal",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Deal",
+          "parameters": {
+            "values": "{\"title\":\"Deal: {{ $json.body.dealName }}\",\"body\":\"{{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000001-0001-4000-8000-000000000003",
+        "type": "github",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "YOUR_ORG",
+            "repo": "sales-pipeline",
+            "title": "{{ $json.title }}",
+            "body": "{{ $json.body }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000001-c1",
+        "source": "d4000001-0001-4000-8000-000000000001",
+        "target": "d4000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000001-c2",
+        "source": "d4000001-0001-4000-8000-000000000002",
+        "target": "d4000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

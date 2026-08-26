@@ -1,0 +1,25 @@
+workflow: templates/other-weather-slack.json
+cases:
+  - id: weather
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/city.json
+    credentials:
+      test-weather:
+        type: openWeatherApi
+        data: { apiKey: "owm-test" }
+    intercepts:
+      - match: { method: GET, urlContains: api.openweathermap.org }
+        response:
+          status: 200
+          json:
+            name: Berlin
+            main: { temp: 18.5 }
+            weather: [{ description: "clear sky" }]
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Weather Berlin:" }

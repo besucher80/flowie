@@ -1,0 +1,68 @@
+{
+  "id": "other-cron-heartbeat",
+  "name": "Other: Daily Heartbeat \u2192 Slack",
+  "description": "Cron 07:00 posts a heartbeat. Inspired by uptime / keep-alive other templates.",
+  "category": "other",
+  "credentials": [],
+  "workflow": {
+    "name": "Other: Daily Heartbeat \u2192 Slack",
+    "nodes": [
+      {
+        "id": "i1000002-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 7 * * *"
+          }
+        }
+      },
+      {
+        "id": "i1000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Beat",
+          "parameters": {
+            "values": "{\"message\":\"Heartbeat: systems reachable.\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000002-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000002-c1",
+        "source": "i1000002-0001-4000-8000-000000000001",
+        "target": "i1000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000002-c2",
+        "source": "i1000002-0001-4000-8000-000000000002",
+        "target": "i1000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

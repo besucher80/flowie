@@ -1,0 +1,94 @@
+{
+  "id": "sales-demo-booked-notify",
+  "name": "Sales: Demo Booked \u2192 Slack + SendGrid",
+  "description": "POST /api/webhook/sales-demo-booked notifies Slack and emails the prospect. Body: email, when. Needs sendGridApi. Inspired by meeting/demo booking sales templates.",
+  "category": "sales",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Sales: Demo Booked \u2192 Slack + SendGrid",
+    "nodes": [
+      {
+        "id": "d2000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-demo-booked",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.email }}\",\"when\":\"{{ $json.body.when }}\",\"message\":\"Demo booked with {{ $json.body.email }} at {{ $json.body.when }}\",\"subject\":\"Your demo is confirmed\",\"text\":\"Thanks \u2014 your demo is booked for {{ $json.body.when }}.\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000010-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d2000010-0001-4000-8000-000000000004",
+        "type": "sendGrid",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "sales@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000010-c1",
+        "source": "d2000010-0001-4000-8000-000000000001",
+        "target": "d2000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000010-c2",
+        "source": "d2000010-0001-4000-8000-000000000002",
+        "target": "d2000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000010-c3",
+        "source": "d2000010-0001-4000-8000-000000000002",
+        "target": "d2000010-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

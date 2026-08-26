@@ -1,0 +1,130 @@
+{
+  "id": "itops-code-parse-alert",
+  "name": "IT Ops: Code Parse Alert \u2192 Route",
+  "description": "POST /api/webhook/itops-code-alert parses raw alert text with Code (looks for CRITICAL), routes to Slack or Log. Body: raw. Inspired by alert parsing IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Code Parse Alert \u2192 Route",
+    "nodes": [
+      {
+        "id": "e3000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-code-alert",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e3000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Raw",
+          "parameters": {
+            "values": "{\"raw\":\"{{ $json.body.raw }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e3000006-0001-4000-8000-000000000003",
+        "type": "code",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Parse",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const raw = String(item.json.raw ?? '');\n  const critical = /critical/i.test(raw);\n  const tier = critical ? 'critical' : 'normal';\n  return { json: { ...item.json, tier, message: `[${tier}] ${raw}` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "e3000006-0001-4000-8000-000000000004",
+        "type": "if",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Critical?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "critical"
+          }
+        }
+      },
+      {
+        "id": "e3000006-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 880,
+          "y": 80
+        },
+        "data": {
+          "label": "Critical Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "e3000006-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 880,
+          "y": 280
+        },
+        "data": {
+          "label": "Normal Log",
+          "parameters": {
+            "message": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000006-c1",
+        "source": "e3000006-0001-4000-8000-000000000001",
+        "target": "e3000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000006-c2",
+        "source": "e3000006-0001-4000-8000-000000000002",
+        "target": "e3000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000006-c3",
+        "source": "e3000006-0001-4000-8000-000000000003",
+        "target": "e3000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e3000006-c4",
+        "source": "e3000006-0001-4000-8000-000000000004",
+        "target": "e3000006-0001-4000-8000-000000000005",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "e3000006-c5",
+        "source": "e3000006-0001-4000-8000-000000000004",
+        "target": "e3000006-0001-4000-8000-000000000006",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

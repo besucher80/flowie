@@ -1,0 +1,13 @@
+workflow: templates/sales-dedupe-inbound-leads.json
+cases:
+  - id: unique-emails
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Log Unique"
+      outputContains:
+        json:
+          email: "a@x.com"

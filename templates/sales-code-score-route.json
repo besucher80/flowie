@@ -1,0 +1,130 @@
+{
+  "id": "sales-code-score-route",
+  "name": "Sales: Code Lead Score \u2192 Route",
+  "description": "POST /api/webhook/sales-code-score scores with Code (employees*budget), hot if score>=100 \u2192 Slack else Log. Body: company, employees, budget. Inspired by lead prioritization sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Code Lead Score \u2192 Route",
+    "nodes": [
+      {
+        "id": "d4000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-code-score",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Raw",
+          "parameters": {
+            "values": "{\"company\":\"{{ $json.body.company }}\",\"employees\":\"{{ $json.body.employees }}\",\"budget\":\"{{ $json.body.budget }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0001-4000-8000-000000000003",
+        "type": "code",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Score",
+          "parameters": {
+            "jsCode": "return $input.map((item) => { const employees = Number(item.json.employees) || 0; const budget = Number(item.json.budget) || 0; const score = employees + budget; const tier = score >= 100 ? 'hot' : 'cold'; return { json: { ...item.json, score, tier, message: `Scored ${item.json.company}: ${score} (${tier})` } }; });"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0001-4000-8000-000000000004",
+        "type": "if",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Hot?",
+          "parameters": {
+            "field": "tier",
+            "operator": "equals",
+            "value": "hot"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 880,
+          "y": 80
+        },
+        "data": {
+          "label": "Hot Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 880,
+          "y": 280
+        },
+        "data": {
+          "label": "Cold Log",
+          "parameters": {
+            "message": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000009-c1",
+        "source": "d4000009-0001-4000-8000-000000000001",
+        "target": "d4000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000009-c2",
+        "source": "d4000009-0001-4000-8000-000000000002",
+        "target": "d4000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000009-c3",
+        "source": "d4000009-0001-4000-8000-000000000003",
+        "target": "d4000009-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "d4000009-c4",
+        "source": "d4000009-0001-4000-8000-000000000004",
+        "target": "d4000009-0001-4000-8000-000000000005",
+        "sourceHandle": "true"
+      },
+      {
+        "id": "d4000009-c5",
+        "source": "d4000009-0001-4000-8000-000000000004",
+        "target": "d4000009-0001-4000-8000-000000000006",
+        "sourceHandle": "false"
+      }
+    ],
+    "settings": {}
+  }
+}

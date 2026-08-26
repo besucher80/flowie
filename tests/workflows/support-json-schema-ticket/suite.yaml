@@ -1,0 +1,23 @@
+workflow: templates/support-json-schema-ticket.json
+cases:
+  - id: valid
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ok.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Ticket OK:" }
+
+  - id: invalid
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/bad.json
+    intercepts: []
+    expect:
+      status: error
+      errorContains: JSON Schema validation failed

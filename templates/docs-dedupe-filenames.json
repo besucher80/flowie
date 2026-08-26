@@ -1,0 +1,104 @@
+{
+  "id": "docs-dedupe-filenames",
+  "name": "Document Ops: Dedupe Filename List",
+  "description": "Manual: split filenames, removeDuplicates by name, log uniques. Inspired by file hygiene / ingest dedupe document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Dedupe Filename List",
+    "nodes": [
+      {
+        "id": "g2000008-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g2000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"files\":[{\"name\":\"policy.md\"},{\"name\":\"readme.md\"},{\"name\":\"policy.md\"}]}"
+          }
+        }
+      },
+      {
+        "id": "g2000008-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "files",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "g2000008-0001-4000-8000-000000000004",
+        "type": "removeDuplicates",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Dedupe",
+          "parameters": {
+            "field": "name"
+          }
+        }
+      },
+      {
+        "id": "g2000008-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Unique",
+          "parameters": {
+            "message": "Unique file: {{ $json.name }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000008-c1",
+        "source": "g2000008-0001-4000-8000-000000000001",
+        "target": "g2000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000008-c2",
+        "source": "g2000008-0001-4000-8000-000000000002",
+        "target": "g2000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000008-c3",
+        "source": "g2000008-0001-4000-8000-000000000003",
+        "target": "g2000008-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g2000008-c4",
+        "source": "g2000008-0001-4000-8000-000000000004",
+        "target": "g2000008-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,12 @@
+workflow: templates/if-branch-demo.json
+cases:
+  - id: true-branch
+    trigger:
+      nodeId: manualTrigger
+      itemsFile: cases/happy-path.json
+    expect:
+      status: success
+      node: "Log (true)"
+      outputContains:
+        json:
+          status: ok

@@ -1,0 +1,93 @@
+{
+  "id": "docs-hubspot-requester",
+  "name": "Document Ops: Doc Request \u2192 HubSpot + Slack",
+  "description": "POST /api/webhook/docs-hubspot creates a HubSpot contact for a document requester and pings Slack. Body: email, firstname, lastname. Needs hubspotApi. Inspired by request / intake CRM document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "hubspotApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Doc Request \u2192 HubSpot + Slack",
+    "nodes": [
+      {
+        "id": "g4000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-hubspot",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g4000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Requester",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"firstname\":\"{{ $json.body.firstname }}\",\"lastname\":\"{{ $json.body.lastname }}\",\"message\":\"Doc request from {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g4000006-0001-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "HubSpot",
+          "parameters": {
+            "credentialId": "",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      },
+      {
+        "id": "g4000006-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g4000006-c1",
+        "source": "g4000006-0001-4000-8000-000000000001",
+        "target": "g4000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g4000006-c2",
+        "source": "g4000006-0001-4000-8000-000000000002",
+        "target": "g4000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g4000006-c3",
+        "source": "g4000006-0001-4000-8000-000000000002",
+        "target": "g4000006-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

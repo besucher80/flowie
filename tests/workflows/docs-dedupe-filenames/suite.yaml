@@ -1,0 +1,13 @@
+workflow: templates/docs-dedupe-filenames.json
+cases:
+  - id: unique
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Log Unique"
+      outputContains:
+        json:
+          name: "policy.md"

@@ -1,0 +1,26 @@
+workflow: templates/itops-severity-switch.json
+cases:
+  - id: critical
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/critical.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "CRITICAL" }
+
+  - id: info
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/info.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Info Log"
+      outputContains:
+        json:
+          severity: info

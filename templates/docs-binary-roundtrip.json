@@ -1,0 +1,109 @@
+{
+  "id": "docs-binary-roundtrip",
+  "name": "Document Ops: Text \u2194 Binary Roundtrip",
+  "description": "Manual: convert text to binary then extract back \u2014 validates a document pipeline stub. Inspired by file transform document templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Text \u2194 Binary Roundtrip",
+    "nodes": [
+      {
+        "id": "g1000006-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "g1000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Doc Text",
+          "parameters": {
+            "values": "{\"content\":\"Hello document ops\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000006-0001-4000-8000-000000000003",
+        "type": "convertToBinary",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "To Binary",
+          "parameters": {
+            "sourceField": "content",
+            "sourceMode": "text",
+            "binaryPropertyName": "data",
+            "fileName": "doc.txt",
+            "mimeType": "text/plain"
+          }
+        }
+      },
+      {
+        "id": "g1000006-0001-4000-8000-000000000004",
+        "type": "extractFromBinary",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Extract",
+          "parameters": {
+            "binaryPropertyName": "data",
+            "destinationField": "extracted",
+            "outputMode": "text"
+          }
+        }
+      },
+      {
+        "id": "g1000006-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log",
+          "parameters": {
+            "message": "Extracted: {{ $json.extracted }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000006-c1",
+        "source": "g1000006-0001-4000-8000-000000000001",
+        "target": "g1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000006-c2",
+        "source": "g1000006-0001-4000-8000-000000000002",
+        "target": "g1000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g1000006-c3",
+        "source": "g1000006-0001-4000-8000-000000000003",
+        "target": "g1000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g1000006-c4",
+        "source": "g1000006-0001-4000-8000-000000000004",
+        "target": "g1000006-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

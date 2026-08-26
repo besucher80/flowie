@@ -1,0 +1,72 @@
+{
+  "id": "support-notion-kb",
+  "name": "Support: FAQ \u2192 Notion KB Page",
+  "description": "POST /api/webhook/support-notion creates a knowledge-base page. Body: title. Needs notionApi. Inspired by KB / help-center support templates.",
+  "category": "support",
+  "credentials": [
+    "notionApi"
+  ],
+  "workflow": {
+    "name": "Support: FAQ \u2192 Notion KB Page",
+    "nodes": [
+      {
+        "id": "h2000001-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-notion",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Page",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000001-0001-4000-8000-000000000003",
+        "type": "notion",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Notion",
+          "parameters": {
+            "credentialId": "",
+            "parentPageId": "REPLACE_PARENT_PAGE_ID",
+            "title": "{{ $json.title }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000001-c1",
+        "source": "h2000001-0001-4000-8000-000000000001",
+        "target": "h2000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000001-c2",
+        "source": "h2000001-0001-4000-8000-000000000002",
+        "target": "h2000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

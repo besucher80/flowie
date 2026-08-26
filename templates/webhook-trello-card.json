@@ -1,0 +1,73 @@
+{
+  "id": "webhook-trello-card",
+  "name": "Webhook \u2192 Trello Card",
+  "description": "POST /api/webhook/ops-trello creates a Trello card. Needs trelloApi + listId.",
+  "category": "ops",
+  "credentials": [
+    "trelloApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 Trello Card",
+    "nodes": [
+      {
+        "id": "c4000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-trello",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c4000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c4000003-0000-4000-8000-000000000003",
+        "type": "trello",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Trello",
+          "parameters": {
+            "credentialId": "",
+            "listId": "REPLACE_LIST_ID",
+            "name": "{{ $json.message }}",
+            "desc": "Created by n8n-rebuild"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c4000004-0000-4000-8000-000000000004",
+        "source": "c4000001-0000-4000-8000-000000000001",
+        "target": "c4000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c4000005-0000-4000-8000-000000000005",
+        "source": "c4000002-0000-4000-8000-000000000002",
+        "target": "c4000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

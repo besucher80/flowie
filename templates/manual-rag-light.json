@@ -1,0 +1,234 @@
+{
+  "id": "manual-rag-light",
+  "name": "Manual \u2192 RAG Light",
+  "description": "Split \u2192 embed \u2192 in-memory vector upsert \u2192 query \u2192 OpenAI answer. Needs openaiApi. Vector store is process-local.",
+  "category": "ai",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Manual \u2192 RAG Light",
+    "nodes": [
+      {
+        "id": "d4000001-0000-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 40,
+          "y": 200
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d4000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 220,
+          "y": 200
+        },
+        "data": {
+          "label": "Set Doc+Query",
+          "parameters": {
+            "values": "{\"message\": \"Workflows run nodes in order. Triggers start runs. Credentials store secrets outside the canvas.\", \"query\": \"Where are secrets stored?\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000003-0000-4000-8000-000000000003",
+        "type": "textSplitter",
+        "position": {
+          "x": 420,
+          "y": 200
+        },
+        "data": {
+          "label": "Text Splitter",
+          "parameters": {
+            "text": "{{ $json.message }}",
+            "chunkSize": 80,
+            "overlap": 10
+          }
+        }
+      },
+      {
+        "id": "d4000004-0000-4000-8000-000000000004",
+        "type": "embeddings",
+        "position": {
+          "x": 620,
+          "y": 120
+        },
+        "data": {
+          "label": "Embed Chunks",
+          "parameters": {
+            "credentialId": "",
+            "model": "text-embedding-3-small",
+            "text": "{{ $json.chunk }}"
+          }
+        }
+      },
+      {
+        "id": "d4000005-0000-4000-8000-000000000005",
+        "type": "vectorStore",
+        "position": {
+          "x": 820,
+          "y": 120
+        },
+        "data": {
+          "label": "Upsert",
+          "parameters": {
+            "operation": "upsert",
+            "collection": "rag-demo",
+            "documentId": "chunk-{{ $json.chunkIndex }}",
+            "topK": 3
+          }
+        }
+      },
+      {
+        "id": "d4000006-0000-4000-8000-000000000006",
+        "type": "aggregate",
+        "position": {
+          "x": 1020,
+          "y": 120
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "chunks"
+          }
+        }
+      },
+      {
+        "id": "d4000007-0000-4000-8000-000000000007",
+        "type": "set",
+        "position": {
+          "x": 1020,
+          "y": 280
+        },
+        "data": {
+          "label": "Set Query",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.chunks.0.query }}\", \"query\": \"{{ $json.chunks.0.query }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d4000008-0000-4000-8000-000000000008",
+        "type": "embeddings",
+        "position": {
+          "x": 1220,
+          "y": 280
+        },
+        "data": {
+          "label": "Embed Query",
+          "parameters": {
+            "credentialId": "",
+            "model": "text-embedding-3-small",
+            "text": "{{ $json.query }}"
+          }
+        }
+      },
+      {
+        "id": "d4000009-0000-4000-8000-000000000009",
+        "type": "vectorStore",
+        "position": {
+          "x": 1420,
+          "y": 280
+        },
+        "data": {
+          "label": "Query",
+          "parameters": {
+            "operation": "query",
+            "collection": "rag-demo",
+            "documentId": "query",
+            "topK": 2
+          }
+        }
+      },
+      {
+        "id": "d4000010-0000-4000-8000-000000000010",
+        "type": "openaiChat",
+        "position": {
+          "x": 1620,
+          "y": 280
+        },
+        "data": {
+          "label": "OpenAI Chat",
+          "parameters": {
+            "credentialId": "",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "Answer using only the provided context.",
+            "userMessage": "Context:\n{{ $json.context }}\n\nQuestion: {{ $json.query }}"
+          }
+        }
+      },
+      {
+        "id": "d4000011-0000-4000-8000-000000000011",
+        "type": "logOutput",
+        "position": {
+          "x": 1840,
+          "y": 280
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "RAG answer: {{ $json.reply }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d4000012-0000-4000-8000-000000000012",
+        "source": "d4000001-0000-4000-8000-000000000001",
+        "target": "d4000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "d4000013-0000-4000-8000-000000000013",
+        "source": "d4000002-0000-4000-8000-000000000002",
+        "target": "d4000003-0000-4000-8000-000000000003"
+      },
+      {
+        "id": "d4000014-0000-4000-8000-000000000014",
+        "source": "d4000003-0000-4000-8000-000000000003",
+        "target": "d4000004-0000-4000-8000-000000000004"
+      },
+      {
+        "id": "d4000015-0000-4000-8000-000000000015",
+        "source": "d4000004-0000-4000-8000-000000000004",
+        "target": "d4000005-0000-4000-8000-000000000005"
+      },
+      {
+        "id": "d4000016-0000-4000-8000-000000000016",
+        "source": "d4000005-0000-4000-8000-000000000005",
+        "target": "d4000006-0000-4000-8000-000000000006"
+      },
+      {
+        "id": "d4000017-0000-4000-8000-000000000017",
+        "source": "d4000006-0000-4000-8000-000000000006",
+        "target": "d4000007-0000-4000-8000-000000000007"
+      },
+      {
+        "id": "d4000018-0000-4000-8000-000000000018",
+        "source": "d4000007-0000-4000-8000-000000000007",
+        "target": "d4000008-0000-4000-8000-000000000008"
+      },
+      {
+        "id": "d4000019-0000-4000-8000-000000000019",
+        "source": "d4000008-0000-4000-8000-000000000008",
+        "target": "d4000009-0000-4000-8000-000000000009"
+      },
+      {
+        "id": "d4000020-0000-4000-8000-000000000020",
+        "source": "d4000009-0000-4000-8000-000000000009",
+        "target": "d4000010-0000-4000-8000-000000000010"
+      },
+      {
+        "id": "d4000021-0000-4000-8000-000000000021",
+        "source": "d4000010-0000-4000-8000-000000000010",
+        "target": "d4000011-0000-4000-8000-000000000011"
+      }
+    ],
+    "settings": {}
+  }
+}

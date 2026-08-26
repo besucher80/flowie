@@ -1,0 +1,116 @@
+{
+  "id": "itops-cron-redis-heartbeat",
+  "name": "IT Ops: Cron Heartbeat \u2192 Redis + Slack",
+  "description": "Cron every minute writes a heartbeat key to Redis and optionally pings Slack. Needs redis. Inspired by monitoring / heartbeat IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "IT Ops: Cron Heartbeat \u2192 Redis + Slack",
+    "nodes": [
+      {
+        "id": "e1000006-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "* * * * *"
+          }
+        }
+      },
+      {
+        "id": "e1000006-0001-4000-8000-000000000002",
+        "type": "dateTime",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Now",
+          "parameters": {
+            "action": "now",
+            "inputField": "",
+            "outputField": "ts",
+            "format": "YYYY-MM-DD HH:mm:ss",
+            "amount": 0,
+            "unit": "seconds"
+          }
+        }
+      },
+      {
+        "id": "e1000006-0001-4000-8000-000000000003",
+        "type": "set",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Payload",
+          "parameters": {
+            "values": "{\"key\":\"itops:heartbeat\",\"value\":\"{{ $json.ts }}\",\"message\":\"Heartbeat {{ $json.ts }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000006-0001-4000-8000-000000000004",
+        "type": "redis",
+        "position": {
+          "x": 660,
+          "y": 80
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "{{ $json.key }}",
+            "value": "{{ $json.value }}"
+          }
+        }
+      },
+      {
+        "id": "e1000006-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 660,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000006-c1",
+        "source": "e1000006-0001-4000-8000-000000000001",
+        "target": "e1000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000006-c2",
+        "source": "e1000006-0001-4000-8000-000000000002",
+        "target": "e1000006-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e1000006-c3",
+        "source": "e1000006-0001-4000-8000-000000000003",
+        "target": "e1000006-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e1000006-c4",
+        "source": "e1000006-0001-4000-8000-000000000003",
+        "target": "e1000006-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

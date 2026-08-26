@@ -1,0 +1,68 @@
+{
+  "id": "itops-backup-cron-slack",
+  "name": "IT Ops: Daily Backup Reminder \u2192 Slack",
+  "description": "Cron 02:00 reminds Slack that backups should be verified. Inspired by maintenance IT Ops templates on n8n.io/workflows/categories/it-ops/.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Daily Backup Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e4000001-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 2 * * *"
+          }
+        }
+      },
+      {
+        "id": "e4000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"IT Ops: verify last-night backups and retention.\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000001-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e4000001-c1",
+        "source": "e4000001-0001-4000-8000-000000000001",
+        "target": "e4000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e4000001-c2",
+        "source": "e4000001-0001-4000-8000-000000000002",
+        "target": "e4000001-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

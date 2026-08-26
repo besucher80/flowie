@@ -1,0 +1,89 @@
+{
+  "id": "manual-gemini-qa",
+  "name": "Manual \u2192 Gemini Q&A",
+  "description": "Asks Gemini a question. Needs geminiApi (Google AI Studio key).",
+  "category": "ai",
+  "credentials": [
+    "geminiApi"
+  ],
+  "workflow": {
+    "name": "Manual \u2192 Gemini Q&A",
+    "nodes": [
+      {
+        "id": "d3000001-0000-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d3000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"What is a webhook in one sentence?\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000003-0000-4000-8000-000000000003",
+        "type": "geminiChat",
+        "position": {
+          "x": 540,
+          "y": 160
+        },
+        "data": {
+          "label": "Gemini Chat",
+          "parameters": {
+            "credentialId": "",
+            "model": "gemini-2.0-flash",
+            "systemPrompt": "Answer in one short sentence.",
+            "userMessage": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d3000004-0000-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 800,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Gemini: {{ $json.reply }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000005-0000-4000-8000-000000000005",
+        "source": "d3000001-0000-4000-8000-000000000001",
+        "target": "d3000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000006-0000-4000-8000-000000000006",
+        "source": "d3000002-0000-4000-8000-000000000002",
+        "target": "d3000003-0000-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000007-0000-4000-8000-000000000007",
+        "source": "d3000003-0000-4000-8000-000000000003",
+        "target": "d3000004-0000-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

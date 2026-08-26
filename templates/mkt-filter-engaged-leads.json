@@ -1,0 +1,107 @@
+{
+  "id": "mkt-filter-engaged-leads",
+  "name": "Marketing: Filter Engaged Leads from List",
+  "description": "Manual: split leads, keep engaged=true, Slack each. Inspired by engagement / lead prioritization marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Filter Engaged Leads from List",
+    "nodes": [
+      {
+        "id": "f2000008-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "f2000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "List",
+          "parameters": {
+            "values": "{\"leads\":[{\"email\":\"a@x.com\",\"engaged\":\"true\"},{\"email\":\"b@x.com\",\"engaged\":\"false\"},{\"email\":\"c@x.com\",\"engaged\":\"true\"}]}"
+          }
+        }
+      },
+      {
+        "id": "f2000008-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "leads",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "f2000008-0001-4000-8000-000000000004",
+        "type": "filter",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Engaged",
+          "parameters": {
+            "field": "engaged",
+            "operator": "equals",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "id": "f2000008-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Engaged: {{ $json.email }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000008-c1",
+        "source": "f2000008-0001-4000-8000-000000000001",
+        "target": "f2000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000008-c2",
+        "source": "f2000008-0001-4000-8000-000000000002",
+        "target": "f2000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f2000008-c3",
+        "source": "f2000008-0001-4000-8000-000000000003",
+        "target": "f2000008-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f2000008-c4",
+        "source": "f2000008-0001-4000-8000-000000000004",
+        "target": "f2000008-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,73 @@
+{
+  "id": "mkt-airtable-campaign",
+  "name": "Marketing: Campaign Asset \u2192 Airtable",
+  "description": "POST /api/webhook/mkt-airtable logs a campaign asset. Body: name, channel. Needs airtableApi. Inspired by campaign tracking marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "airtableApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Campaign Asset \u2192 Airtable",
+    "nodes": [
+      {
+        "id": "f2000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-airtable",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Asset",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"channel\":\"{{ $json.body.channel }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000002-0001-4000-8000-000000000003",
+        "type": "airtable",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Airtable",
+          "parameters": {
+            "credentialId": "",
+            "baseId": "REPLACE_BASE_ID",
+            "table": "Campaigns",
+            "fieldsJson": "{\"Name\":\"{{ $json.name }}\",\"Channel\":\"{{ $json.channel }}\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000002-c1",
+        "source": "f2000002-0001-4000-8000-000000000001",
+        "target": "f2000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000002-c2",
+        "source": "f2000002-0001-4000-8000-000000000002",
+        "target": "f2000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "id": "support-auto-reply-sendgrid",
+  "name": "Support: Ticket \u2192 Auto-Reply SendGrid",
+  "description": "POST /api/webhook/support-reply sends an acknowledgement email. Body: to, subject. Needs sendGridApi. Inspired by auto-reply support templates.",
+  "category": "support",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Support: Ticket \u2192 Auto-Reply SendGrid",
+    "nodes": [
+      {
+        "id": "h1000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-reply",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h1000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Mail",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.to }}\",\"subject\":\"Re: {{ $json.body.subject }}\",\"text\":\"We received your request and will respond within 1 business day.\"}"
+          }
+        }
+      },
+      {
+        "id": "h1000005-0001-4000-8000-000000000003",
+        "type": "sendGrid",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "support@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h1000005-c1",
+        "source": "h1000005-0001-4000-8000-000000000001",
+        "target": "h1000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h1000005-c2",
+        "source": "h1000005-0001-4000-8000-000000000002",
+        "target": "h1000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

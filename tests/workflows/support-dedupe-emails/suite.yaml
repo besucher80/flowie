@@ -1,0 +1,13 @@
+workflow: templates/support-dedupe-emails.json
+cases:
+  - id: unique
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Log Unique"
+      outputContains:
+        json:
+          email: "a@x.com"

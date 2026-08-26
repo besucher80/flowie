@@ -1,0 +1,71 @@
+{
+  "id": "support-mysql-event",
+  "name": "Support: Ticket Event \u2192 MySQL Log",
+  "description": "POST /api/webhook/support-mysql-event inserts a support event. Body: email, event. Needs mysql. Inspired by analytics / event logging support templates.",
+  "category": "support",
+  "credentials": [
+    "mysql"
+  ],
+  "workflow": {
+    "name": "Support: Ticket Event \u2192 MySQL Log",
+    "nodes": [
+      {
+        "id": "h3000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-mysql-event",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h3000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"event\":\"{{ $json.body.event }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h3000006-0001-4000-8000-000000000003",
+        "type": "mysql",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO support_events (email, event) VALUES ('{{ $json.email }}', '{{ $json.event }}')"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h3000006-c1",
+        "source": "h3000006-0001-4000-8000-000000000001",
+        "target": "h3000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h3000006-c2",
+        "source": "h3000006-0001-4000-8000-000000000002",
+        "target": "h3000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

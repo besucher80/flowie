@@ -1,0 +1,104 @@
+{
+  "id": "itops-dedupe-alerts",
+  "name": "IT Ops: Dedupe Alert Flood",
+  "description": "Manual demo: split alert list, removeDuplicates by fingerprint, log uniques. Inspired by alert-noise reduction IT Ops templates on n8n.io/workflows/categories/it-ops/.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Dedupe Alert Flood",
+    "nodes": [
+      {
+        "id": "e3000001-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "e3000001-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Alerts",
+          "parameters": {
+            "values": "{\"alerts\":[{\"fingerprint\":\"api-5xx\",\"msg\":\"spike\"},{\"fingerprint\":\"api-5xx\",\"msg\":\"spike again\"},{\"fingerprint\":\"disk\",\"msg\":\"90%\"}]}"
+          }
+        }
+      },
+      {
+        "id": "e3000001-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "alerts",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "e3000001-0001-4000-8000-000000000004",
+        "type": "removeDuplicates",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Dedupe",
+          "parameters": {
+            "field": "fingerprint"
+          }
+        }
+      },
+      {
+        "id": "e3000001-0001-4000-8000-000000000005",
+        "type": "logOutput",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Unique",
+          "parameters": {
+            "message": "Unique alert {{ $json.fingerprint }}: {{ $json.msg }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e3000001-c1",
+        "source": "e3000001-0001-4000-8000-000000000001",
+        "target": "e3000001-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e3000001-c2",
+        "source": "e3000001-0001-4000-8000-000000000002",
+        "target": "e3000001-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e3000001-c3",
+        "source": "e3000001-0001-4000-8000-000000000003",
+        "target": "e3000001-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "e3000001-c4",
+        "source": "e3000001-0001-4000-8000-000000000004",
+        "target": "e3000001-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

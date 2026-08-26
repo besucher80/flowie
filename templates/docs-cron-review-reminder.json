@@ -1,0 +1,68 @@
+{
+  "id": "docs-cron-review-reminder",
+  "name": "Document Ops: Daily Doc Review Reminder \u2192 Slack",
+  "description": "Cron 09:00 reminds the team to review stale drafts. Inspired by document ops maintenance templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Daily Doc Review Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g1000010-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 9 * * *"
+          }
+        }
+      },
+      {
+        "id": "g1000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Document Ops: review open drafts older than 7 days.\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000010-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000010-c1",
+        "source": "g1000010-0001-4000-8000-000000000001",
+        "target": "g1000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000010-c2",
+        "source": "g1000010-0001-4000-8000-000000000002",
+        "target": "g1000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

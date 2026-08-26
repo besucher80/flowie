@@ -1,0 +1,74 @@
+{
+  "id": "webhook-jira-issue",
+  "name": "Webhook \u2192 Jira Issue",
+  "description": "POST /api/webhook/ops-jira creates a Jira issue. Credential accessToken must be email:apiToken.",
+  "category": "ops",
+  "credentials": [
+    "jiraApi"
+  ],
+  "workflow": {
+    "name": "Webhook \u2192 Jira Issue",
+    "nodes": [
+      {
+        "id": "c9000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-jira",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c9000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"{{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c9000003-0000-4000-8000-000000000003",
+        "type": "jira",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Jira",
+          "parameters": {
+            "credentialId": "",
+            "siteUrl": "https://your-domain.atlassian.net",
+            "projectKey": "PROJ",
+            "summary": "{{ $json.message }}",
+            "issueType": "Task"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c9000004-0000-4000-8000-000000000004",
+        "source": "c9000001-0000-4000-8000-000000000001",
+        "target": "c9000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c9000005-0000-4000-8000-000000000005",
+        "source": "c9000002-0000-4000-8000-000000000002",
+        "target": "c9000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

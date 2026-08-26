@@ -1,0 +1,93 @@
+{
+  "id": "support-hubspot-contact",
+  "name": "Support: Requester \u2192 HubSpot + Slack",
+  "description": "POST /api/webhook/support-hubspot creates a HubSpot contact and pings Slack. Body: email, firstname, lastname. Needs hubspotApi. Inspired by CRM sync support templates.",
+  "category": "support",
+  "credentials": [
+    "hubspotApi"
+  ],
+  "workflow": {
+    "name": "Support: Requester \u2192 HubSpot + Slack",
+    "nodes": [
+      {
+        "id": "h2000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-hubspot",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 180
+        },
+        "data": {
+          "label": "Contact",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"firstname\":\"{{ $json.body.firstname }}\",\"lastname\":\"{{ $json.body.lastname }}\",\"message\":\"Support contact: {{ $json.body.email }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000004-0001-4000-8000-000000000003",
+        "type": "hubspot",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "HubSpot",
+          "parameters": {
+            "credentialId": "test-hubspot",
+            "email": "{{ $json.email }}",
+            "firstname": "{{ $json.firstname }}",
+            "lastname": "{{ $json.lastname }}"
+          }
+        }
+      },
+      {
+        "id": "h2000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000004-c1",
+        "source": "h2000004-0001-4000-8000-000000000001",
+        "target": "h2000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000004-c2",
+        "source": "h2000004-0001-4000-8000-000000000002",
+        "target": "h2000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h2000004-c3",
+        "source": "h2000004-0001-4000-8000-000000000002",
+        "target": "h2000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

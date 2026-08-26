@@ -1,0 +1,74 @@
+{
+  "id": "sales-stripe-sendgrid-thanks",
+  "name": "Sales: Stripe Payment \u2192 SendGrid Thanks",
+  "description": "POST /api/webhook/sales-stripe-paid sends a thank-you email via SendGrid. Body should include customer email. Needs sendGridApi.",
+  "category": "sales",
+  "credentials": [
+    "sendGridApi"
+  ],
+  "workflow": {
+    "name": "Sales: Stripe Payment \u2192 SendGrid Thanks",
+    "nodes": [
+      {
+        "id": "d1000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-stripe-paid",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d1000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Email Fields",
+          "parameters": {
+            "values": "{\"to\":\"{{ $json.body.email }}\",\"amount\":\"{{ $json.body.amount }}\",\"subject\":\"Thanks for your purchase\",\"text\":\"We received your payment of {{ $json.body.amount }}. Thanks!\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000005-0001-4000-8000-000000000003",
+        "type": "sendGrid",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "SendGrid",
+          "parameters": {
+            "credentialId": "",
+            "from": "sales@example.com",
+            "to": "{{ $json.to }}",
+            "subject": "{{ $json.subject }}",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000005-c1",
+        "source": "d1000005-0001-4000-8000-000000000001",
+        "target": "d1000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000005-c2",
+        "source": "d1000005-0001-4000-8000-000000000002",
+        "target": "d1000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

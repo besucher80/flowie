@@ -1,0 +1,68 @@
+{
+  "id": "sales-cron-followup-slack",
+  "name": "Sales: Daily Follow-up Reminder \u2192 Slack",
+  "description": "Cron (weekdays 9:00) posts a follow-up reminder to Slack. Set webhook URL and adjust cron as needed.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Daily Follow-up Reminder \u2192 Slack",
+    "nodes": [
+      {
+        "id": "d1000009-0001-4000-8000-000000000001",
+        "type": "cronTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Cron",
+          "parameters": {
+            "cronExpression": "0 9 * * 1-5"
+          }
+        }
+      },
+      {
+        "id": "d1000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Reminder",
+          "parameters": {
+            "values": "{\"message\":\"Sales standup: review open opportunities and overdue follow-ups.\"}"
+          }
+        }
+      },
+      {
+        "id": "d1000009-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d1000009-c1",
+        "source": "d1000009-0001-4000-8000-000000000001",
+        "target": "d1000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d1000009-c2",
+        "source": "d1000009-0001-4000-8000-000000000002",
+        "target": "d1000009-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

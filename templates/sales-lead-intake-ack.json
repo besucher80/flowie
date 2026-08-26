@@ -1,0 +1,90 @@
+{
+  "id": "sales-lead-intake-ack",
+  "name": "Sales: Lead Intake ACK \u2192 Slack + HTTP Response",
+  "description": "POST /api/webhook/sales-intake accepts a lead, pings Slack, and returns JSON {ok:true, leadId}. Body: email, company. Inspired by lead-capture API sales templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Lead Intake ACK \u2192 Slack + HTTP Response",
+    "nodes": [
+      {
+        "id": "d3000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-intake",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d3000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lead",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"company\":\"{{ $json.body.company }}\",\"leadId\":\"lead-{{ $json.body.email }}\",\"message\":\"Intake: {{ $json.body.company }} <{{ $json.body.email }}>\"}"
+          }
+        }
+      },
+      {
+        "id": "d3000008-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d3000008-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"leadId\":\"{{ $json.leadId }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d3000008-c1",
+        "source": "d3000008-0001-4000-8000-000000000001",
+        "target": "d3000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d3000008-c2",
+        "source": "d3000008-0001-4000-8000-000000000002",
+        "target": "d3000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d3000008-c3",
+        "source": "d3000008-0001-4000-8000-000000000002",
+        "target": "d3000008-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

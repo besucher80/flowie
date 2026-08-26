@@ -1,0 +1,73 @@
+{
+  "id": "other-sheets-append",
+  "name": "Other: Event \u2192 Sheets Append",
+  "description": "POST /api/webhook/other-sheets appends label/value to a sheet. Body: label, value. Needs googleApi. Inspired by spreadsheet log other templates.",
+  "category": "other",
+  "credentials": [
+    "googleApi"
+  ],
+  "workflow": {
+    "name": "Other: Event \u2192 Sheets Append",
+    "nodes": [
+      {
+        "id": "i1000007-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-sheets",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Row",
+          "parameters": {
+            "values": "{\"valuesJson\":\"[[\\\"{{ $json.body.label }}\\\",\\\"{{ $json.body.value }}\\\"]]\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000007-0001-4000-8000-000000000003",
+        "type": "googleSheets",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Sheets",
+          "parameters": {
+            "credentialId": "",
+            "spreadsheetId": "REPLACE_SPREADSHEET_ID",
+            "range": "Log!A:B",
+            "valuesJson": "{{ $json.valuesJson }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000007-c1",
+        "source": "i1000007-0001-4000-8000-000000000001",
+        "target": "i1000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000007-c2",
+        "source": "i1000007-0001-4000-8000-000000000002",
+        "target": "i1000007-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

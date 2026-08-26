@@ -1,0 +1,10 @@
+[
+  {
+    "json": {
+      "body": { "company": "Tiny LLC", "notes": "just browsing" },
+      "headers": {},
+      "query": {},
+      "params": { "path": "sales-ai-qualify" }
+    }
+  }
+]

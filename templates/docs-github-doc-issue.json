@@ -1,0 +1,76 @@
+{
+  "id": "docs-github-doc-issue",
+  "name": "Document Ops: Doc Change \u2192 GitHub Issue",
+  "description": "POST /api/webhook/docs-github opens a tracking issue for a document change. Body: title, body. Needs githubApi. Inspired by docs-as-code / changelog tracking templates.",
+  "category": "document-ops",
+  "credentials": [
+    "githubApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Doc Change \u2192 GitHub Issue",
+    "nodes": [
+      {
+        "id": "g2000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-github",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Issue",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"body\":\"{{ $json.body.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000005-0001-4000-8000-000000000003",
+        "type": "github",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "GitHub",
+          "parameters": {
+            "credentialId": "",
+            "operation": "createIssue",
+            "owner": "REPLACE_OWNER",
+            "repo": "REPLACE_REPO",
+            "title": "{{ $json.title }}",
+            "body": "{{ $json.body }}",
+            "issueNumber": 1
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000005-c1",
+        "source": "g2000005-0001-4000-8000-000000000001",
+        "target": "g2000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000005-c2",
+        "source": "g2000005-0001-4000-8000-000000000002",
+        "target": "g2000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

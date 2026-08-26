@@ -1,0 +1,40 @@
+workflow: templates/support-priority-switch.json
+cases:
+  - id: normal
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/normal.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Normal ticket:" }
+
+  - id: high
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/high.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "High priority:" }
+
+  - id: urgent
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/urgent.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "URGENT:" }

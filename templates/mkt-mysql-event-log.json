@@ -1,0 +1,71 @@
+{
+  "id": "mkt-mysql-event-log",
+  "name": "Marketing: Event \u2192 MySQL Log",
+  "description": "POST /api/webhook/mkt-mysql-event inserts a marketing event. Body: email, event. Needs mysql. Inspired by analytics / event logging marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "mysql"
+  ],
+  "workflow": {
+    "name": "Marketing: Event \u2192 MySQL Log",
+    "nodes": [
+      {
+        "id": "f3000002-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-mysql-event",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000002-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"email\":\"{{ $json.body.email }}\",\"event\":\"{{ $json.body.event }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000002-0001-4000-8000-000000000003",
+        "type": "mysql",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO mkt_events (email, event) VALUES ('{{ $json.email }}', '{{ $json.event }}')"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000002-c1",
+        "source": "f3000002-0001-4000-8000-000000000001",
+        "target": "f3000002-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000002-c2",
+        "source": "f3000002-0001-4000-8000-000000000002",
+        "target": "f3000002-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "id": "filter-aggregate",
+  "name": "Filter + Aggregate",
+  "description": "Splits a list, keeps matching items, then aggregates them into one payload.",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Filter + Aggregate",
+    "nodes": [
+      {
+        "id": "88888888-8888-4888-8888-888888888801",
+        "type": "manualTrigger",
+        "position": {
+          "x": 40,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "88888888-8888-4888-8888-888888888802",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "Set list",
+          "parameters": {
+            "values": "{\"items\":[{\"name\":\"alpha\",\"ok\":true},{\"name\":\"beta\",\"ok\":false},{\"name\":\"gamma\",\"ok\":true}]}"
+          }
+        }
+      },
+      {
+        "id": "88888888-8888-4888-8888-888888888803",
+        "type": "splitOut",
+        "position": {
+          "x": 480,
+          "y": 180
+        },
+        "data": {
+          "label": "Split Out",
+          "parameters": {
+            "field": "items",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "88888888-8888-4888-8888-888888888804",
+        "type": "filter",
+        "position": {
+          "x": 700,
+          "y": 180
+        },
+        "data": {
+          "label": "Filter",
+          "parameters": {
+            "field": "ok",
+            "operator": "equals",
+            "value": "true"
+          }
+        }
+      },
+      {
+        "id": "88888888-8888-4888-8888-888888888805",
+        "type": "aggregate",
+        "position": {
+          "x": 920,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "data"
+          }
+        }
+      },
+      {
+        "id": "88888888-8888-4888-8888-888888888806",
+        "type": "logOutput",
+        "position": {
+          "x": 1140,
+          "y": 180
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Log Output: {{ $json }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "88888888-8888-4888-8888-8888888888c1",
+        "source": "88888888-8888-4888-8888-888888888801",
+        "target": "88888888-8888-4888-8888-888888888802"
+      },
+      {
+        "id": "88888888-8888-4888-8888-8888888888c2",
+        "source": "88888888-8888-4888-8888-888888888802",
+        "target": "88888888-8888-4888-8888-888888888803"
+      },
+      {
+        "id": "88888888-8888-4888-8888-8888888888c3",
+        "source": "88888888-8888-4888-8888-888888888803",
+        "target": "88888888-8888-4888-8888-888888888804"
+      },
+      {
+        "id": "88888888-8888-4888-8888-8888888888c4",
+        "source": "88888888-8888-4888-8888-888888888804",
+        "target": "88888888-8888-4888-8888-888888888805"
+      },
+      {
+        "id": "88888888-8888-4888-8888-8888888888c5",
+        "source": "88888888-8888-4888-8888-888888888805",
+        "target": "88888888-8888-4888-8888-888888888806"
+      }
+    ],
+    "settings": {}
+  }
+}

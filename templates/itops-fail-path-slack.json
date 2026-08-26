@@ -1,0 +1,108 @@
+{
+  "id": "itops-fail-path-slack",
+  "name": "IT Ops: Probe Fail Path \u2192 Slack",
+  "description": "Manual demo: Fail with continueOnFail routes error path to Slack. Inspired by failure-handling / incident path IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Probe Fail Path \u2192 Slack",
+    "nodes": [
+      {
+        "id": "e4000010-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "e4000010-0001-4000-8000-000000000002",
+        "type": "fail",
+        "position": {
+          "x": 320,
+          "y": 180
+        },
+        "data": {
+          "label": "Fail Probe",
+          "parameters": {
+            "message": "Simulated probe failure"
+          },
+          "settings": {
+            "continueOnFail": true
+          }
+        }
+      },
+      {
+        "id": "e4000010-0001-4000-8000-000000000003",
+        "type": "logOutput",
+        "position": {
+          "x": 560,
+          "y": 80
+        },
+        "data": {
+          "label": "Main Skipped",
+          "parameters": {
+            "message": "Main path (skipped on fail)"
+          }
+        }
+      },
+      {
+        "id": "e4000010-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 560,
+          "y": 280
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"message\":\"Probe failed: {{ $json._error }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e4000010-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 800,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e4000010-c1",
+        "source": "e4000010-0001-4000-8000-000000000001",
+        "target": "e4000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e4000010-c2",
+        "source": "e4000010-0001-4000-8000-000000000002",
+        "target": "e4000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e4000010-c3",
+        "source": "e4000010-0001-4000-8000-000000000002",
+        "target": "e4000010-0001-4000-8000-000000000004",
+        "sourceHandle": "error"
+      },
+      {
+        "id": "e4000010-c4",
+        "source": "e4000010-0001-4000-8000-000000000004",
+        "target": "e4000010-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

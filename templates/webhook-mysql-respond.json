@@ -1,0 +1,59 @@
+{
+  "id": "webhook-mysql-respond",
+  "name": "Webhook → MySQL Query → Respond",
+  "description": "POST /api/webhook/notify-mysql runs SELECT 1 and returns JSON. Create a mysql credential.",
+  "category": "notify",
+  "credentials": ["mysql"],
+  "workflow": {
+    "name": "Webhook → MySQL Query → Respond",
+    "nodes": [
+      {
+        "id": "aa999999-9999-4999-8999-999999999901",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 160 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "notify-mysql", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "aa999999-9999-4999-8999-999999999902",
+        "type": "mysql",
+        "position": { "x": 340, "y": 160 },
+        "data": {
+          "label": "MySQL",
+          "parameters": {
+            "credentialId": "",
+            "query": "SELECT 1 AS ok, NOW() AS checked_at"
+          }
+        }
+      },
+      {
+        "id": "aa999999-9999-4999-8999-999999999903",
+        "type": "respondToWebhook",
+        "position": { "x": 600, "y": 160 },
+        "data": {
+          "label": "Respond to Webhook",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\": true, \"rows\": \"{{ $json.rows }}\"}",
+            "responseHeaders": "{}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "aa999999-9999-4999-8999-9999999999c1",
+        "source": "aa999999-9999-4999-8999-999999999901",
+        "target": "aa999999-9999-4999-8999-999999999902"
+      },
+      {
+        "id": "aa999999-9999-4999-8999-9999999999c2",
+        "source": "aa999999-9999-4999-8999-999999999902",
+        "target": "aa999999-9999-4999-8999-999999999903"
+      }
+    ],
+    "settings": {}
+  }
+}

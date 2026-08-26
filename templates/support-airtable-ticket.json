@@ -1,0 +1,73 @@
+{
+  "id": "support-airtable-ticket",
+  "name": "Support: Ticket \u2192 Airtable",
+  "description": "POST /api/webhook/support-airtable logs a ticket. Body: subject, status. Needs airtableApi. Inspired by ticket tracker support templates.",
+  "category": "support",
+  "credentials": [
+    "airtableApi"
+  ],
+  "workflow": {
+    "name": "Support: Ticket \u2192 Airtable",
+    "nodes": [
+      {
+        "id": "h2000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-airtable",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h2000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Ticket",
+          "parameters": {
+            "values": "{\"subject\":\"{{ $json.body.subject }}\",\"status\":\"{{ $json.body.status }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h2000005-0001-4000-8000-000000000003",
+        "type": "airtable",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Airtable",
+          "parameters": {
+            "credentialId": "",
+            "baseId": "REPLACE_BASE_ID",
+            "table": "Tickets",
+            "fieldsJson": "{\"Subject\":\"{{ $json.subject }}\",\"Status\":\"{{ $json.status }}\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h2000005-c1",
+        "source": "h2000005-0001-4000-8000-000000000001",
+        "target": "h2000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h2000005-c2",
+        "source": "h2000005-0001-4000-8000-000000000002",
+        "target": "h2000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "id": "support-strip-html-slack",
+  "name": "Support: Strip HTML Ticket Body \u2192 Slack",
+  "description": "POST /api/webhook/support-strip-html strips tags from HTML ticket body and notifies Slack. Body: html. Inspired by email sanitize / paste-cleanup support templates.",
+  "category": "support",
+  "credentials": [],
+  "workflow": {
+    "name": "Support: Strip HTML Ticket Body \u2192 Slack",
+    "nodes": [
+      {
+        "id": "h4000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "support-strip-html",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "h4000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "HTML",
+          "parameters": {
+            "values": "{\"html\":\"{{ $json.body.html }}\"}"
+          }
+        }
+      },
+      {
+        "id": "h4000005-0001-4000-8000-000000000003",
+        "type": "htmlMarkdown",
+        "position": {
+          "x": 520,
+          "y": 160
+        },
+        "data": {
+          "label": "Strip",
+          "parameters": {
+            "action": "stripTags",
+            "inputField": "html",
+            "outputField": "text"
+          }
+        }
+      },
+      {
+        "id": "h4000005-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Ticket text: {{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "h4000005-c1",
+        "source": "h4000005-0001-4000-8000-000000000001",
+        "target": "h4000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "h4000005-c2",
+        "source": "h4000005-0001-4000-8000-000000000002",
+        "target": "h4000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "h4000005-c3",
+        "source": "h4000005-0001-4000-8000-000000000003",
+        "target": "h4000005-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

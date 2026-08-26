@@ -1,0 +1,72 @@
+{
+  "id": "sales-telegram-lead-alert",
+  "name": "Sales: Lead Alert \u2192 Telegram",
+  "description": "POST /api/webhook/sales-telegram alerts a sales chat. Body: text. Needs telegramApi + chatId. Inspired by Telegram sales notification templates.",
+  "category": "sales",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "Sales: Lead Alert \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "d2000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-telegram",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"text\":\"Sales alert: {{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000005-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000005-c1",
+        "source": "d2000005-0001-4000-8000-000000000001",
+        "target": "d2000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000005-c2",
+        "source": "d2000005-0001-4000-8000-000000000002",
+        "target": "d2000005-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,93 @@
+{
+  "id": "docs-redis-edit-lock",
+  "name": "Document Ops: Set Edit Lock \u2192 Redis + Slack",
+  "description": "POST /api/webhook/docs-lock sets Redis key docs:lock:{id} and notifies Slack. Body: id, locked. Needs redis. Inspired by collaborative edit-lock document templates.",
+  "category": "document-ops",
+  "credentials": [
+    "redis"
+  ],
+  "workflow": {
+    "name": "Document Ops: Set Edit Lock \u2192 Redis + Slack",
+    "nodes": [
+      {
+        "id": "g3000004-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-lock",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g3000004-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Lock",
+          "parameters": {
+            "values": "{\"key\":\"docs:lock:{{ $json.body.id }}\",\"value\":\"{{ $json.body.locked }}\",\"message\":\"Doc {{ $json.body.id }} lock={{ $json.body.locked }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g3000004-0001-4000-8000-000000000003",
+        "type": "redis",
+        "position": {
+          "x": 500,
+          "y": 80
+        },
+        "data": {
+          "label": "Redis Set",
+          "parameters": {
+            "credentialId": "",
+            "operation": "set",
+            "key": "{{ $json.key }}",
+            "value": "{{ $json.value }}"
+          }
+        }
+      },
+      {
+        "id": "g3000004-0001-4000-8000-000000000004",
+        "type": "slackWebhook",
+        "position": {
+          "x": 500,
+          "y": 280
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g3000004-c1",
+        "source": "g3000004-0001-4000-8000-000000000001",
+        "target": "g3000004-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g3000004-c2",
+        "source": "g3000004-0001-4000-8000-000000000002",
+        "target": "g3000004-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g3000004-c3",
+        "source": "g3000004-0001-4000-8000-000000000002",
+        "target": "g3000004-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

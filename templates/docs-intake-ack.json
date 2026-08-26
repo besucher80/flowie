@@ -1,0 +1,90 @@
+{
+  "id": "docs-intake-ack",
+  "name": "Document Ops: Intake \u2192 Slack + HTTP ACK",
+  "description": "POST /api/webhook/docs-intake logs document intake to Slack and returns {ok:true}. Body: title, source. Inspired by document intake / upload ACK templates.",
+  "category": "document-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Document Ops: Intake \u2192 Slack + HTTP ACK",
+    "nodes": [
+      {
+        "id": "g2000009-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-intake",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000009-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"title\":\"{{ $json.body.title }}\",\"source\":\"{{ $json.body.source }}\",\"message\":\"Doc intake: {{ $json.body.title }} ({{ $json.body.source }})\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000009-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "g2000009-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"title\":\"{{ $json.title }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000009-c1",
+        "source": "g2000009-0001-4000-8000-000000000001",
+        "target": "g2000009-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000009-c2",
+        "source": "g2000009-0001-4000-8000-000000000002",
+        "target": "g2000009-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000009-c3",
+        "source": "g2000009-0001-4000-8000-000000000002",
+        "target": "g2000009-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

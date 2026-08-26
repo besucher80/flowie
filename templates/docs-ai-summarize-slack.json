@@ -1,0 +1,112 @@
+{
+  "id": "docs-ai-summarize-slack",
+  "name": "Document Ops: Summarize Doc \u2192 OpenAI \u2192 Slack",
+  "description": "POST /api/webhook/docs-summarize summarizes text with OpenAI and posts to Slack. Body: text. Needs openaiApi. Inspired by AI document summarization templates.",
+  "category": "document-ops",
+  "credentials": [
+    "openaiApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Summarize Doc \u2192 OpenAI \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g1000005-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-summarize",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g1000005-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Text",
+          "parameters": {
+            "values": "{\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000005-0001-4000-8000-000000000003",
+        "type": "openaiChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Summarize",
+          "parameters": {
+            "credentialId": "test-openai",
+            "model": "gpt-4o-mini",
+            "systemPrompt": "Summarize the document in 5 bullet points. No preamble.",
+            "userMessage": "{{ $json.text }}"
+          }
+        }
+      },
+      {
+        "id": "g1000005-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Doc summary:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g1000005-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g1000005-c1",
+        "source": "g1000005-0001-4000-8000-000000000001",
+        "target": "g1000005-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g1000005-c2",
+        "source": "g1000005-0001-4000-8000-000000000002",
+        "target": "g1000005-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g1000005-c3",
+        "source": "g1000005-0001-4000-8000-000000000003",
+        "target": "g1000005-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g1000005-c4",
+        "source": "g1000005-0001-4000-8000-000000000004",
+        "target": "g1000005-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

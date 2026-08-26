@@ -1,0 +1,69 @@
+{
+  "id": "itops-error-workflow-telegram",
+  "name": "IT Ops: Error Workflow \u2192 Telegram",
+  "description": "Point Settings \u2192 Error workflow here. On Error posts to Telegram. Needs telegramApi. Inspired by ops reliability / incident notification templates.",
+  "category": "it-ops",
+  "credentials": [
+    "telegramApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Error Workflow \u2192 Telegram",
+    "nodes": [
+      {
+        "id": "e1000010-0001-4000-8000-000000000001",
+        "type": "errorTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "On Error",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "e1000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Alert",
+          "parameters": {
+            "values": "{\"text\":\"Workflow error: {{ $json.error }} ({{ $json.workflowName }})\"}"
+          }
+        }
+      },
+      {
+        "id": "e1000010-0001-4000-8000-000000000003",
+        "type": "telegram",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Telegram",
+          "parameters": {
+            "credentialId": "",
+            "chatId": "REPLACE_CHAT_ID",
+            "text": "{{ $json.text }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e1000010-c1",
+        "source": "e1000010-0001-4000-8000-000000000001",
+        "target": "e1000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e1000010-c2",
+        "source": "e1000010-0001-4000-8000-000000000002",
+        "target": "e1000010-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

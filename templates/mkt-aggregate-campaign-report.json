@@ -1,0 +1,124 @@
+{
+  "id": "mkt-aggregate-campaign-report",
+  "name": "Marketing: Aggregate Campaign Events \u2192 Slack",
+  "description": "Manual: split events, aggregate, Slack summary. Inspired by campaign reporting marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Aggregate Campaign Events \u2192 Slack",
+    "nodes": [
+      {
+        "id": "f3000007-0001-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 40,
+          "y": 180
+        },
+        "data": {
+          "label": "Manual",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "f3000007-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 220,
+          "y": 180
+        },
+        "data": {
+          "label": "Events",
+          "parameters": {
+            "values": "{\"events\":[{\"type\":\"open\"},{\"type\":\"click\"},{\"type\":\"open\"}]}"
+          }
+        }
+      },
+      {
+        "id": "f3000007-0001-4000-8000-000000000003",
+        "type": "splitOut",
+        "position": {
+          "x": 400,
+          "y": 180
+        },
+        "data": {
+          "label": "Split",
+          "parameters": {
+            "field": "events",
+            "includeOtherFields": false
+          }
+        }
+      },
+      {
+        "id": "f3000007-0001-4000-8000-000000000004",
+        "type": "aggregate",
+        "position": {
+          "x": 580,
+          "y": 180
+        },
+        "data": {
+          "label": "Aggregate",
+          "parameters": {
+            "destinationField": "events"
+          }
+        }
+      },
+      {
+        "id": "f3000007-0001-4000-8000-000000000005",
+        "type": "set",
+        "position": {
+          "x": 760,
+          "y": 180
+        },
+        "data": {
+          "label": "Summary",
+          "parameters": {
+            "values": "{\"message\":\"Campaign event report ready (see events array)\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000007-0001-4000-8000-000000000006",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000007-c1",
+        "source": "f3000007-0001-4000-8000-000000000001",
+        "target": "f3000007-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000007-c2",
+        "source": "f3000007-0001-4000-8000-000000000002",
+        "target": "f3000007-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f3000007-c3",
+        "source": "f3000007-0001-4000-8000-000000000003",
+        "target": "f3000007-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "f3000007-c4",
+        "source": "f3000007-0001-4000-8000-000000000004",
+        "target": "f3000007-0001-4000-8000-000000000005"
+      },
+      {
+        "id": "f3000007-c5",
+        "source": "f3000007-0001-4000-8000-000000000005",
+        "target": "f3000007-0001-4000-8000-000000000006"
+      }
+    ],
+    "settings": {}
+  }
+}

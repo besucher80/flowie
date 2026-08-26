@@ -1,0 +1,14 @@
+workflow: templates/docs-merge-meta-body.json
+cases:
+  - id: merge
+    trigger:
+      nodeId: manual
+      itemsFile: cases/empty.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "Leave Policy" }

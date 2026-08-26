@@ -1,0 +1,89 @@
+{
+  "id": "manual-anthropic-summarize",
+  "name": "Manual \u2192 Anthropic Summarize",
+  "description": "Summarizes sample text with Anthropic. Needs anthropicApi credential.",
+  "category": "ai",
+  "credentials": [
+    "anthropicApi"
+  ],
+  "workflow": {
+    "name": "Manual \u2192 Anthropic Summarize",
+    "nodes": [
+      {
+        "id": "d2000001-0000-4000-8000-000000000001",
+        "type": "manualTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Manual Trigger",
+          "parameters": {}
+        }
+      },
+      {
+        "id": "d2000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 300,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"n8n-rebuild is a learning project that rebuilds workflow automation concepts with Fastify, Vue Flow, and curated integrations.\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0000-4000-8000-000000000003",
+        "type": "anthropicChat",
+        "position": {
+          "x": 540,
+          "y": 160
+        },
+        "data": {
+          "label": "Anthropic Chat",
+          "parameters": {
+            "credentialId": "",
+            "model": "claude-3-5-haiku-latest",
+            "systemPrompt": "Summarize the user text in one short sentence.",
+            "userMessage": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "d2000004-0000-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 800,
+          "y": 160
+        },
+        "data": {
+          "label": "Log Output",
+          "parameters": {
+            "message": "Summary: {{ $json.reply }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000005-0000-4000-8000-000000000005",
+        "source": "d2000001-0000-4000-8000-000000000001",
+        "target": "d2000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000006-0000-4000-8000-000000000006",
+        "source": "d2000002-0000-4000-8000-000000000002",
+        "target": "d2000003-0000-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000007-0000-4000-8000-000000000007",
+        "source": "d2000003-0000-4000-8000-000000000003",
+        "target": "d2000004-0000-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

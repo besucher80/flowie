@@ -1,0 +1,26 @@
+workflow: templates/itops-code-parse-alert.json
+cases:
+  - id: critical
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/critical.json
+    intercepts:
+      - match: { method: POST, urlContains: hooks.slack.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: hooks.slack.com }
+          bodyContains: { text: "[critical]" }
+
+  - id: normal
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/normal.json
+    intercepts: []
+    expect:
+      status: success
+      node: "Normal Log"
+      outputContains:
+        json:
+          tier: normal

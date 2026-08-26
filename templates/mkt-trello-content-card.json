@@ -1,0 +1,73 @@
+{
+  "id": "mkt-trello-content-card",
+  "name": "Marketing: Content Idea \u2192 Trello Card",
+  "description": "POST /api/webhook/mkt-trello creates a content-calendar card. Body: name, desc. Needs trelloApi. Inspired by content calendar marketing templates.",
+  "category": "marketing",
+  "credentials": [
+    "trelloApi"
+  ],
+  "workflow": {
+    "name": "Marketing: Content Idea \u2192 Trello Card",
+    "nodes": [
+      {
+        "id": "f2000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-trello",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f2000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Card",
+          "parameters": {
+            "values": "{\"name\":\"{{ $json.body.name }}\",\"desc\":\"{{ $json.body.desc }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f2000003-0001-4000-8000-000000000003",
+        "type": "trello",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Trello",
+          "parameters": {
+            "credentialId": "",
+            "listId": "REPLACE_LIST_ID",
+            "name": "{{ $json.name }}",
+            "desc": "{{ $json.desc }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f2000003-c1",
+        "source": "f2000003-0001-4000-8000-000000000001",
+        "target": "f2000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f2000003-c2",
+        "source": "f2000003-0001-4000-8000-000000000002",
+        "target": "f2000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

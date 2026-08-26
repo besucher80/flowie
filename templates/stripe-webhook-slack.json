@@ -1,0 +1,69 @@
+{
+  "id": "stripe-webhook-slack",
+  "name": "Stripe Webhook \u2192 Slack",
+  "description": "POST /api/webhook/ops-stripe forwards the payload to Slack. Set Slack Incoming Webhook URL.",
+  "category": "ops",
+  "credentials": [],
+  "workflow": {
+    "name": "Stripe Webhook \u2192 Slack",
+    "nodes": [
+      {
+        "id": "c6000001-0000-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "ops-stripe",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "c6000002-0000-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"message\": \"Stripe event: {{ $json.body }}\"}"
+          }
+        }
+      },
+      {
+        "id": "c6000003-0000-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Slack Webhook",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "c6000004-0000-4000-8000-000000000004",
+        "source": "c6000001-0000-4000-8000-000000000001",
+        "target": "c6000002-0000-4000-8000-000000000002"
+      },
+      {
+        "id": "c6000005-0000-4000-8000-000000000005",
+        "source": "c6000002-0000-4000-8000-000000000002",
+        "target": "c6000003-0000-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

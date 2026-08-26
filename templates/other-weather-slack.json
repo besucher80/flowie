@@ -1,0 +1,111 @@
+{
+  "id": "other-weather-slack",
+  "name": "Other: City Weather \u2192 OpenWeather \u2192 Slack",
+  "description": "POST /api/webhook/other-weather fetches weather for a city and posts to Slack. Body: city. Needs openWeatherApi. Inspired by weather / utility other templates.",
+  "category": "other",
+  "credentials": [
+    "openWeatherApi"
+  ],
+  "workflow": {
+    "name": "Other: City Weather \u2192 OpenWeather \u2192 Slack",
+    "nodes": [
+      {
+        "id": "i1000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "other-weather",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "i1000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 260,
+          "y": 180
+        },
+        "data": {
+          "label": "City",
+          "parameters": {
+            "values": "{\"city\":\"{{ $json.body.city }}\"}"
+          }
+        }
+      },
+      {
+        "id": "i1000003-0001-4000-8000-000000000003",
+        "type": "openWeatherMap",
+        "position": {
+          "x": 460,
+          "y": 180
+        },
+        "data": {
+          "label": "Weather",
+          "parameters": {
+            "credentialId": "test-weather",
+            "city": "{{ $json.city }}",
+            "units": "metric"
+          }
+        }
+      },
+      {
+        "id": "i1000003-0001-4000-8000-000000000004",
+        "type": "code",
+        "position": {
+          "x": 660,
+          "y": 180
+        },
+        "data": {
+          "label": "Format",
+          "parameters": {
+            "jsCode": "return $input.map((item) => {\n  const j = item.json;\n  const w = j.weather || j;\n  const name = w.name || j.weatherCity || 'City';\n  const temp = w.main?.temp ?? '?';\n  const desc = w.weather?.[0]?.description || '';\n  return { json: { ...j, message: `Weather ${name}: ${temp}\u00b0C ${desc}` } };\n});"
+          }
+        }
+      },
+      {
+        "id": "i1000003-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 860,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "i1000003-c1",
+        "source": "i1000003-0001-4000-8000-000000000001",
+        "target": "i1000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "i1000003-c2",
+        "source": "i1000003-0001-4000-8000-000000000002",
+        "target": "i1000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "i1000003-c3",
+        "source": "i1000003-0001-4000-8000-000000000003",
+        "target": "i1000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "i1000003-c4",
+        "source": "i1000003-0001-4000-8000-000000000004",
+        "target": "i1000003-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

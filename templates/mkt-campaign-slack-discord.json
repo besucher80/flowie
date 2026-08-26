@@ -1,0 +1,89 @@
+{
+  "id": "mkt-campaign-slack-discord",
+  "name": "Marketing: Campaign Launch \u2192 Slack + Discord",
+  "description": "POST /api/webhook/mkt-campaign announces a launch. Body: title, url. Inspired by social / multi-channel campaign marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Campaign Launch \u2192 Slack + Discord",
+    "nodes": [
+      {
+        "id": "f1000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 200
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-campaign",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f1000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 200
+        },
+        "data": {
+          "label": "Post",
+          "parameters": {
+            "values": "{\"message\":\"Campaign live: {{ $json.body.title }} \u2014 {{ $json.body.url }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f1000003-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 560,
+          "y": 100
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f1000003-0001-4000-8000-000000000004",
+        "type": "discordWebhook",
+        "position": {
+          "x": 560,
+          "y": 300
+        },
+        "data": {
+          "label": "Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f1000003-c1",
+        "source": "f1000003-0001-4000-8000-000000000001",
+        "target": "f1000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f1000003-c2",
+        "source": "f1000003-0001-4000-8000-000000000002",
+        "target": "f1000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f1000003-c3",
+        "source": "f1000003-0001-4000-8000-000000000002",
+        "target": "f1000003-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

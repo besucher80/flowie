@@ -1,0 +1,71 @@
+{
+  "id": "itops-postgres-audit-log",
+  "name": "IT Ops: Change Event \u2192 Postgres Audit",
+  "description": "POST /api/webhook/itops-pg-audit inserts an audit row. Body: actor, action. Needs postgres. Adjust SQL/table. Inspired by change-logging IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "postgres"
+  ],
+  "workflow": {
+    "name": "IT Ops: Change Event \u2192 Postgres Audit",
+    "nodes": [
+      {
+        "id": "e2000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-pg-audit",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "Event",
+          "parameters": {
+            "values": "{\"actor\":\"{{ $json.body.actor }}\",\"action\":\"{{ $json.body.action }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000003-0001-4000-8000-000000000003",
+        "type": "postgres",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Postgres",
+          "parameters": {
+            "credentialId": "",
+            "query": "INSERT INTO audit_log (actor, action) VALUES ('{{ $json.actor }}', '{{ $json.action }}') RETURNING *"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000003-c1",
+        "source": "e2000003-0001-4000-8000-000000000001",
+        "target": "e2000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000003-c2",
+        "source": "e2000003-0001-4000-8000-000000000002",
+        "target": "e2000003-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

@@ -1,0 +1,14 @@
+workflow: templates/support-discord-escalate.json
+cases:
+  - id: escalate
+    trigger:
+      nodeId: webhook
+      itemsFile: cases/ticket.json
+    intercepts:
+      - match: { method: POST, urlContains: discord.com }
+        response: { status: 200, json: { ok: true } }
+    expect:
+      status: success
+      outbound:
+        - match: { urlContains: discord.com }
+          bodyContains: { content: "Escalation:" }

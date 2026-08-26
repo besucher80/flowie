@@ -1,0 +1,72 @@
+{
+  "id": "itops-nextcloud-incident-log",
+  "name": "IT Ops: Incident Notes \u2192 Nextcloud",
+  "description": "POST /api/webhook/itops-nc-log stores notes under /ops/incidents/. Body: id, notes. Needs nextcloudApi. Inspired by document / evidence IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [
+    "nextcloudApi"
+  ],
+  "workflow": {
+    "name": "IT Ops: Incident Notes \u2192 Nextcloud",
+    "nodes": [
+      {
+        "id": "e2000006-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 80,
+          "y": 160
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-nc-log",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000006-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 320,
+          "y": 160
+        },
+        "data": {
+          "label": "File",
+          "parameters": {
+            "values": "{\"path\":\"/ops/incidents/{{ $json.body.id }}.txt\",\"message\":\"{{ $json.body.notes }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000006-0001-4000-8000-000000000003",
+        "type": "nextcloud",
+        "position": {
+          "x": 560,
+          "y": 160
+        },
+        "data": {
+          "label": "Nextcloud",
+          "parameters": {
+            "credentialId": "",
+            "remotePath": "{{ $json.path }}",
+            "content": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000006-c1",
+        "source": "e2000006-0001-4000-8000-000000000001",
+        "target": "e2000006-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000006-c2",
+        "source": "e2000006-0001-4000-8000-000000000002",
+        "target": "e2000006-0001-4000-8000-000000000003"
+      }
+    ],
+    "settings": {}
+  }
+}

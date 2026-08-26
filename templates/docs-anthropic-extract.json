@@ -1,0 +1,112 @@
+{
+  "id": "docs-anthropic-extract",
+  "name": "Document Ops: Extract Meta \u2192 Anthropic \u2192 Slack",
+  "description": "POST /api/webhook/docs-extract asks Anthropic for title + keywords and posts to Slack. Body: text. Needs anthropicApi. Inspired by AI document metadata extraction templates.",
+  "category": "document-ops",
+  "credentials": [
+    "anthropicApi"
+  ],
+  "workflow": {
+    "name": "Document Ops: Extract Meta \u2192 Anthropic \u2192 Slack",
+    "nodes": [
+      {
+        "id": "g2000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "docs-extract",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "g2000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Text",
+          "parameters": {
+            "values": "{\"text\":\"{{ $json.body.text }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000003-0001-4000-8000-000000000003",
+        "type": "anthropicChat",
+        "position": {
+          "x": 500,
+          "y": 180
+        },
+        "data": {
+          "label": "Extract",
+          "parameters": {
+            "credentialId": "test-anthropic",
+            "model": "claude-3-5-haiku-latest",
+            "systemPrompt": "Extract a short title and 5 keywords. Format: Title: ...\\nKeywords: a, b, c. No preamble.",
+            "userMessage": "{{ $json.text }}"
+          }
+        }
+      },
+      {
+        "id": "g2000003-0001-4000-8000-000000000004",
+        "type": "set",
+        "position": {
+          "x": 720,
+          "y": 180
+        },
+        "data": {
+          "label": "Msg",
+          "parameters": {
+            "values": "{\"message\":\"Doc meta:\\n{{ $json.reply }}\"}"
+          }
+        }
+      },
+      {
+        "id": "g2000003-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 940,
+          "y": 180
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "g2000003-c1",
+        "source": "g2000003-0001-4000-8000-000000000001",
+        "target": "g2000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "g2000003-c2",
+        "source": "g2000003-0001-4000-8000-000000000002",
+        "target": "g2000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "g2000003-c3",
+        "source": "g2000003-0001-4000-8000-000000000003",
+        "target": "g2000003-0001-4000-8000-000000000004"
+      },
+      {
+        "id": "g2000003-c4",
+        "source": "g2000003-0001-4000-8000-000000000004",
+        "target": "g2000003-0001-4000-8000-000000000005"
+      }
+    ],
+    "settings": {}
+  }
+}

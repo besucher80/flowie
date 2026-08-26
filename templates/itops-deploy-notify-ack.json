@@ -1,0 +1,90 @@
+{
+  "id": "itops-deploy-notify-ack",
+  "name": "IT Ops: Deploy Hook \u2192 Slack + HTTP ACK",
+  "description": "POST /api/webhook/itops-deploy notifies Slack and returns {ok:true}. Body: service, version. Inspired by deploy / release notification IT Ops templates.",
+  "category": "it-ops",
+  "credentials": [],
+  "workflow": {
+    "name": "IT Ops: Deploy Hook \u2192 Slack + HTTP ACK",
+    "nodes": [
+      {
+        "id": "e2000010-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 180
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "itops-deploy",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "e2000010-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 180
+        },
+        "data": {
+          "label": "Deploy",
+          "parameters": {
+            "values": "{\"service\":\"{{ $json.body.service }}\",\"version\":\"{{ $json.body.version }}\",\"message\":\"Deployed {{ $json.body.service }}@{{ $json.body.version }}\"}"
+          }
+        }
+      },
+      {
+        "id": "e2000010-0001-4000-8000-000000000003",
+        "type": "slackWebhook",
+        "position": {
+          "x": 520,
+          "y": 80
+        },
+        "data": {
+          "label": "Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "{{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "e2000010-0001-4000-8000-000000000004",
+        "type": "respondToWebhook",
+        "position": {
+          "x": 520,
+          "y": 280
+        },
+        "data": {
+          "label": "ACK",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\":true,\"service\":\"{{ $json.service }}\",\"version\":\"{{ $json.version }}\"}",
+            "responseHeaders": "{\"Content-Type\":\"application/json\"}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "e2000010-c1",
+        "source": "e2000010-0001-4000-8000-000000000001",
+        "target": "e2000010-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "e2000010-c2",
+        "source": "e2000010-0001-4000-8000-000000000002",
+        "target": "e2000010-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "e2000010-c3",
+        "source": "e2000010-0001-4000-8000-000000000002",
+        "target": "e2000010-0001-4000-8000-000000000004"
+      }
+    ],
+    "settings": {}
+  }
+}

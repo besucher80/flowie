@@ -1,0 +1,150 @@
+{
+  "id": "sales-pipeline-stage-switch",
+  "name": "Sales: Pipeline Stage \u2192 Switch Routes",
+  "description": "POST /api/webhook/sales-pipeline routes by stage (discovery|proposal|negotiation). Body: dealName, stage. Inspired by CRM pipeline automation templates.",
+  "category": "sales",
+  "credentials": [],
+  "workflow": {
+    "name": "Sales: Pipeline Stage \u2192 Switch Routes",
+    "nodes": [
+      {
+        "id": "d2000003-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "sales-pipeline",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Deal",
+          "parameters": {
+            "values": "{\"dealName\":\"{{ $json.body.dealName }}\",\"stage\":\"{{ $json.body.stage }}\",\"message\":\"Pipeline {{ $json.body.dealName }} \u2192 {{ $json.body.stage }}\"}"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Stage Switch",
+          "parameters": {
+            "field": "stage",
+            "rules": "[{\"value\":\"discovery\",\"output\":\"0\"},{\"value\":\"proposal\",\"output\":\"1\"},{\"value\":\"negotiation\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 60
+        },
+        "data": {
+          "label": "Discovery",
+          "parameters": {
+            "message": "Discovery: {{ $json.dealName }}"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 180
+        },
+        "data": {
+          "label": "Proposal \u2192 Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Proposal ready: {{ $json.dealName }}"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000006",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "Negotiation",
+          "parameters": {
+            "message": "Negotiation: {{ $json.dealName }}"
+          }
+        }
+      },
+      {
+        "id": "d2000003-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Other Stage",
+          "parameters": {
+            "message": "Unhandled stage {{ $json.stage }} for {{ $json.dealName }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "d2000003-c1",
+        "source": "d2000003-0001-4000-8000-000000000001",
+        "target": "d2000003-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "d2000003-c2",
+        "source": "d2000003-0001-4000-8000-000000000002",
+        "target": "d2000003-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "d2000003-c3",
+        "source": "d2000003-0001-4000-8000-000000000003",
+        "target": "d2000003-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "d2000003-c4",
+        "source": "d2000003-0001-4000-8000-000000000003",
+        "target": "d2000003-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "d2000003-c5",
+        "source": "d2000003-0001-4000-8000-000000000003",
+        "target": "d2000003-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "d2000003-c6",
+        "source": "d2000003-0001-4000-8000-000000000003",
+        "target": "d2000003-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}

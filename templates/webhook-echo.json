@@ -1,0 +1,58 @@
+{
+  "id": "webhook-echo",
+  "name": "Webhook Echo + Respond",
+  "description": "HTTP webhook receives a payload, echoes it, and returns a custom response via Respond to Webhook. Path: echo-demo",
+  "category": "getting-started",
+  "credentials": [],
+  "workflow": {
+    "name": "Webhook Echo + Respond",
+    "nodes": [
+      {
+        "id": "22222222-2222-4222-8222-222222222201",
+        "type": "webhookTrigger",
+        "position": { "x": 80, "y": 160 },
+        "data": {
+          "label": "Webhook",
+          "parameters": { "path": "echo-demo", "httpMethod": "POST" }
+        }
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222202",
+        "type": "set",
+        "position": { "x": 340, "y": 160 },
+        "data": {
+          "label": "Set",
+          "parameters": {
+            "values": "{\"echo\": \"{{ $json.body }}\", \"method\": \"{{ $json.method }}\"}"
+          }
+        }
+      },
+      {
+        "id": "22222222-2222-4222-8222-222222222203",
+        "type": "respondToWebhook",
+        "position": { "x": 600, "y": 160 },
+        "data": {
+          "label": "Respond to Webhook",
+          "parameters": {
+            "statusCode": 200,
+            "responseBody": "{\"ok\": true, \"echo\": \"{{ $json.echo }}\"}",
+            "responseHeaders": "{}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "22222222-2222-4222-8222-2222222222c1",
+        "source": "22222222-2222-4222-8222-222222222201",
+        "target": "22222222-2222-4222-8222-222222222202"
+      },
+      {
+        "id": "22222222-2222-4222-8222-2222222222c2",
+        "source": "22222222-2222-4222-8222-222222222202",
+        "target": "22222222-2222-4222-8222-222222222203"
+      }
+    ],
+    "settings": {}
+  }
+}

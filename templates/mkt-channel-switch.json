@@ -1,0 +1,151 @@
+{
+  "id": "mkt-channel-switch",
+  "name": "Marketing: Channel \u2192 Route Send",
+  "description": "POST /api/webhook/mkt-channel routes by channel (email|social|sms). Body: channel, message. Inspired by multi-channel campaign marketing templates.",
+  "category": "marketing",
+  "credentials": [],
+  "workflow": {
+    "name": "Marketing: Channel \u2192 Route Send",
+    "nodes": [
+      {
+        "id": "f3000008-0001-4000-8000-000000000001",
+        "type": "webhookTrigger",
+        "position": {
+          "x": 60,
+          "y": 220
+        },
+        "data": {
+          "label": "Webhook",
+          "parameters": {
+            "path": "mkt-channel",
+            "httpMethod": "POST"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000002",
+        "type": "set",
+        "position": {
+          "x": 280,
+          "y": 220
+        },
+        "data": {
+          "label": "Payload",
+          "parameters": {
+            "values": "{\"channel\":\"{{ $json.body.channel }}\",\"message\":\"{{ $json.body.message }}\"}"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000003",
+        "type": "switch",
+        "position": {
+          "x": 500,
+          "y": 220
+        },
+        "data": {
+          "label": "Channel",
+          "parameters": {
+            "field": "channel",
+            "rules": "[{\"value\":\"email\",\"output\":\"0\"},{\"value\":\"social\",\"output\":\"1\"},{\"value\":\"sms\",\"output\":\"2\"}]"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000004",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 40
+        },
+        "data": {
+          "label": "Email Queue",
+          "parameters": {
+            "message": "Email: {{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000005",
+        "type": "slackWebhook",
+        "position": {
+          "x": 740,
+          "y": 160
+        },
+        "data": {
+          "label": "Social Slack",
+          "parameters": {
+            "webhookUrl": "https://hooks.slack.com/services/REPLACE/ME/HERE",
+            "text": "Social: {{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000006",
+        "type": "discordWebhook",
+        "position": {
+          "x": 740,
+          "y": 300
+        },
+        "data": {
+          "label": "SMS Stub Discord",
+          "parameters": {
+            "webhookUrl": "https://discord.com/api/webhooks/REPLACE/ME",
+            "content": "SMS stub: {{ $json.message }}"
+          }
+        }
+      },
+      {
+        "id": "f3000008-0001-4000-8000-000000000007",
+        "type": "logOutput",
+        "position": {
+          "x": 740,
+          "y": 420
+        },
+        "data": {
+          "label": "Unknown",
+          "parameters": {
+            "message": "Unknown channel {{ $json.channel }}"
+          }
+        }
+      }
+    ],
+    "connections": [
+      {
+        "id": "f3000008-c1",
+        "source": "f3000008-0001-4000-8000-000000000001",
+        "target": "f3000008-0001-4000-8000-000000000002"
+      },
+      {
+        "id": "f3000008-c2",
+        "source": "f3000008-0001-4000-8000-000000000002",
+        "target": "f3000008-0001-4000-8000-000000000003"
+      },
+      {
+        "id": "f3000008-c3",
+        "source": "f3000008-0001-4000-8000-000000000003",
+        "target": "f3000008-0001-4000-8000-000000000004",
+        "sourceHandle": "0"
+      },
+      {
+        "id": "f3000008-c4",
+        "source": "f3000008-0001-4000-8000-000000000003",
+        "target": "f3000008-0001-4000-8000-000000000005",
+        "sourceHandle": "1"
+      },
+      {
+        "id": "f3000008-c5",
+        "source": "f3000008-0001-4000-8000-000000000003",
+        "target": "f3000008-0001-4000-8000-000000000006",
+        "sourceHandle": "2"
+      },
+      {
+        "id": "f3000008-c6",
+        "source": "f3000008-0001-4000-8000-000000000003",
+        "target": "f3000008-0001-4000-8000-000000000007",
+        "sourceHandle": "default"
+      }
+    ],
+    "settings": {}
+  }
+}
